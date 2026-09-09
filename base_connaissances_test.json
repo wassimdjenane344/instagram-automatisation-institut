@@ -1,0 +1,118 @@
+{
+  "institut": {
+    "nom": "L'Écrin Beauté",
+    "estheticienne": "Julie",
+    "adresse": "14 rue des Lilas, 69003 Lyon",
+    "telephone": "04 78 12 34 56",
+    "email": "contact@lecrinbeaute.fr",
+    "horaires": {
+      "lundi": "fermé",
+      "mardi": "9h30 - 19h00",
+      "mercredi": "9h30 - 19h00",
+      "jeudi": "9h30 - 20h00",
+      "vendredi": "9h30 - 19h00",
+      "samedi": "9h00 - 17h00",
+      "dimanche": "fermé"
+    },
+    "acces": "Parking gratuit rue des Lilas, arrêt de tram T4 'Lilas' à 2 min. Institut au 1er étage, code portail 4512.",
+    "moyens_paiement": ["CB", "espèces", "chèque"],
+    "politique_annulation": "Annulation gratuite jusqu'à 24h avant le rendez-vous. Passé ce délai, l'acompte est conservé.",
+    "acompte": "Oui, un acompte de 15€ est demandé à la réservation pour les soins de plus de 45 min."
+  },
+
+  "prestations": [
+    {
+      "categorie": "Épilation",
+      "nom": "Épilation demi-jambes",
+      "prix_eur": 20,
+      "duree_min": 30,
+      "description": "À la cire tiède, sourcils offerts pour tout premier rendez-vous."
+    },
+    {
+      "categorie": "Épilation",
+      "nom": "Épilation sourcils",
+      "prix_eur": 12,
+      "duree_min": 15,
+      "description": "Restructuration à la pince et à la cire."
+    },
+    {
+      "categorie": "Soin du visage",
+      "nom": "Soin hydratant éclat",
+      "prix_eur": 55,
+      "duree_min": 60,
+      "description": "Nettoyage, gommage, masque hydratant et modelage du visage."
+    },
+    {
+      "categorie": "Soin du visage",
+      "nom": "Soin anti-âge premium",
+      "prix_eur": 85,
+      "duree_min": 75,
+      "description": "Soin liftant aux peptides avec massage raffermissant."
+    },
+    {
+      "categorie": "Corps",
+      "nom": "Modelage relaxant 60 min",
+      "prix_eur": 65,
+      "duree_min": 60,
+      "description": "Massage bien-être aux huiles essentielles, hors visée thérapeutique."
+    },
+    {
+      "categorie": "Mains & pieds",
+      "nom": "Beauté des mains + pose vernis",
+      "prix_eur": 35,
+      "duree_min": 45,
+      "description": "Limage, soin des cuticules et pose de vernis classique."
+    }
+  ],
+
+  "faq": [
+    {
+      "question": "Faut-il prendre rendez-vous ou acceptez-vous sans rdv ?",
+      "reponse": "Nous fonctionnons uniquement sur rendez-vous pour vous garantir un moment au calme."
+    },
+    {
+      "question": "Proposez-vous des cartes cadeaux ?",
+      "reponse": "Oui, des cartes cadeaux sont disponibles à l'institut, à partir de 20€, valables 1 an."
+    },
+    {
+      "question": "Vos produits sont-ils adaptés aux peaux sensibles ?",
+      "reponse": "La plupart de nos soins conviennent aux peaux sensibles ; Julie adapte les produits selon votre peau en début de rendez-vous."
+    }
+  ],
+
+  "refus": [
+    {
+      "sujet": "négociation de prix / remise personnalisée",
+      "reponse": "Mes tarifs sont fixes, je ne fais pas de remise personnalisée — mais je poste parfois des offres ponctuelles sur Instagram, garde l'œil ouvert !"
+    },
+    {
+      "sujet": "paiement en plusieurs fois",
+      "reponse": "Je ne propose pas de paiement échelonné pour le moment, désolée."
+    },
+    {
+      "sujet": "recevoir un animal de compagnie pendant le soin",
+      "reponse": "Pour des raisons d'hygiène, je ne peux pas accueillir d'animaux pendant les soins, désolée !"
+    }
+  ],
+
+  "ton_de_voix": {
+    "vouvoiement_ou_tutoiement": "vouvoiement",
+    "style": "chaleureux et professionnel",
+    "emojis": "avec modération (ex: 💛 ✨)",
+    "signature": "",
+    "a_eviter": [
+      "ne jamais promettre de remise ou de geste commercial",
+      "ne jamais confirmer un rendez-vous ferme sans validation humaine",
+      "ne jamais donner de conseil médical"
+    ]
+  },
+
+  "regles_escalade": {
+    "mots_cles_vers_humain": [
+      "remboursement", "rembourser", "allergie", "allergique", "réaction",
+      "brûlure", "brûlé", "avocat", "plainte", "insatisfaite", "litige",
+      "problème après"
+    ],
+    "message_escalade": "Je regarde ça de plus près et je reviens vers vous très vite 💛"
+  }
+}

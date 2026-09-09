@@ -1,0 +1,46 @@
+# Deux services :
+# - traefik : reçoit tout le trafic web, gère le HTTPS automatiquement
+#   (certificat Let's Encrypt gratuit sur ton domaine DuckDNS).
+# - bot     : notre backend Python (le cerveau qui appelle Claude).
+#
+# Traefik route uniquement les requêtes destinées à DOMAIN vers le service bot.
+# Variables (DOMAIN, ACME_EMAIL, etc.) lues depuis le fichier .env à côté de ce fichier.
+
+services:
+  traefik:
+    image: traefik:latest
+    restart: unless-stopped
+    command:
+      - "--providers.docker=true"
+      - "--providers.docker.exposedbydefault=false"
+      - "--entrypoints.web.address=:80"
+      - "--entrypoints.websecure.address=:443"
+      # Redirige tout le HTTP vers HTTPS.
+      - "--entrypoints.web.http.redirections.entrypoint.to=websecure"
+      - "--entrypoints.web.http.redirections.entrypoint.scheme=https"
+      # Certificat HTTPS automatique via Let's Encrypt.
+      - "--certificatesresolvers.monresolver.acme.httpchallenge=true"
+      - "--certificatesresolvers.monresolver.acme.httpchallenge.entrypoint=web"
+      - "--certificatesresolvers.monresolver.acme.email=${ACME_EMAIL}"
+      - "--certificatesresolvers.monresolver.acme.storage=/letsencrypt/acme.json"
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - "/var/run/docker.sock:/var/run/docker.sock:ro"
+      - "letsencrypt:/letsencrypt"
+
+  bot:
+    build: .
+    restart: unless-stopped
+    env_file:
+      - .env
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.bot.rule=Host(`${DOMAIN}`)"
+      - "traefik.http.routers.bot.entrypoints=websecure"
+      - "traefik.http.routers.bot.tls.certresolver=monresolver"
+      - "traefik.http.services.bot.loadbalancer.server.port=8000"
+
+volumes:
+  letsencrypt:

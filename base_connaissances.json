@@ -1,0 +1,78 @@
+{
+  "institut": {
+    "nom": "À COMPLÉTER — nom de l'institut",
+    "estheticienne": "À COMPLÉTER — prénom utilisé dans les réponses (ex: Julie)",
+    "adresse": "À COMPLÉTER — adresse complète",
+    "telephone": "À COMPLÉTER",
+    "email": "À COMPLÉTER",
+    "horaires": {
+      "lundi": "fermé",
+      "mardi": "9h00 - 19h00",
+      "mercredi": "9h00 - 19h00",
+      "jeudi": "9h00 - 19h00",
+      "vendredi": "9h00 - 19h00",
+      "samedi": "9h00 - 17h00",
+      "dimanche": "fermé"
+    },
+    "acces": "À COMPLÉTER — parking, transports, étage, code d'entrée…",
+    "moyens_paiement": ["CB", "espèces"],
+    "politique_annulation": "À COMPLÉTER — ex: annulation possible jusqu'à 24h avant",
+    "acompte": "À COMPLÉTER — demandes-tu un acompte à la réservation ? (oui/non + montant)"
+  },
+
+  "prestations": [
+    {
+      "categorie": "Épilation",
+      "nom": "Épilation demi-jambes",
+      "prix_eur": 20,
+      "duree_min": 30,
+      "description": "EXEMPLE — à remplacer par tes vraies prestations."
+    },
+    {
+      "categorie": "Soin du visage",
+      "nom": "Soin hydratant visage",
+      "prix_eur": 55,
+      "duree_min": 60,
+      "description": "EXEMPLE — à remplacer."
+    }
+  ],
+
+  "faq": [
+    {
+      "question": "Faut-il prendre rendez-vous ou acceptez-vous les walk-in ?",
+      "reponse": "À COMPLÉTER"
+    },
+    {
+      "question": "Proposez-vous des cartes cadeaux ?",
+      "reponse": "À COMPLÉTER"
+    }
+  ],
+
+  "ton_de_voix": {
+    "vouvoiement_ou_tutoiement": "vouvoiement",
+    "style": "chaleureux et professionnel",
+    "emojis": "avec modération (ex: 💛 ✨)",
+    "signature": "",
+    "a_eviter": [
+      "ne jamais promettre de remise ou de geste commercial",
+      "ne jamais confirmer un rendez-vous ferme sans validation humaine",
+      "ne jamais donner de conseil médical"
+    ]
+  },
+
+  "refus": [
+    {
+      "sujet": "EXEMPLE — négociation de prix / remise",
+      "reponse": "EXEMPLE — 'Mes tarifs sont fixes, je ne fais pas de remise personnalisée, désolée !'"
+    }
+  ],
+
+  "regles_escalade": {
+    "mots_cles_vers_humain": [
+      "remboursement", "rembourser", "allergie", "allergique", "réaction",
+      "brûlure", "brûlé", "avocat", "plainte", "insatisfaite", "litige",
+      "problème après"
+    ],
+    "message_escalade": "Je regarde ça de plus près et je reviens vers vous très vite 💛"
+  }
+}
