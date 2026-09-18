@@ -14,7 +14,7 @@ flow ManyChat) cassent tout si on les saute.
 |---|---|
 | L'adresse IPv4 du VPS | Espace client OVH → Bare Metal Cloud → VPS → ton serveur → onglet Accueil |
 | L'utilisateur SSH | Même page, selon la distribution : `debian`, `ubuntu`, ou `root` |
-| Ton domaine | La variable `DOMAIN` du `.env` du serveur (sous-domaine DuckDNS) |
+| Ton domaine | Sur le serveur : `grep ^DOMAIN= .env` dans le dossier du projet. Sinon sur [duckdns.org](https://www.duckdns.org), connecté avec le compte utilisé à l'époque : tes sous-domaines y sont listés avec l'IP vers laquelle ils pointent (elle doit correspondre à celle du VPS) |
 | La clé API Claude | console.anthropic.com → API keys |
 | Le token ManyChat | ManyChat → Settings → API |
 | Le secret du webhook | Une longue chaîne au hasard, que tu choisis. La même des deux côtés |
@@ -134,8 +134,16 @@ Tu dois maintenant voir **`{"statut":"ok","en_attente":0}`**. Le champ
 `en_attente` est la preuve que c'est bien la nouvelle version.
 
 Le service `bot` n'expose aucun port sur le serveur — c'est Traefik qui route le
-domaine vers lui. Donc `curl localhost:8000` ne répond pas, c'est normal. Depuis
-le serveur, si tu veux contourner le domaine :
+domaine vers lui. Donc `curl localhost:8000` ne répond pas, c'est normal.
+
+**Si tu ne connais pas (ou plus) ton domaine**, cette commande te le rappelle :
+
+```bash
+grep ^DOMAIN= .env
+```
+
+Et celle-ci permet de tout vérifier sans le domaine du tout, en interrogeant le
+bot depuis l'intérieur du conteneur :
 
 ```bash
 docker compose exec bot python -c "import urllib.request; print(urllib.request.urlopen('http://127.0.0.1:8000/').read().decode())"
