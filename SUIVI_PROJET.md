@@ -15,9 +15,11 @@ trancher. À mettre à jour à chaque séance de travail.
 **La refonte asynchrone du bot DM est écrite, mais pas encore déployée ni testée
 sur un vrai ManyChat.** Elle a été validée par une simulation locale (26
 vérifications sur 26). Le serveur OVH fait toujours tourner l'**ancienne**
-version synchrone. Le lot contient aussi, depuis la fin du 2026-09-17 :
-transparence IA (présentation fixe au premier échange), prise en charge des
-photos et vocaux, persistance SQLite, résumé quotidien sur Discord.
+version synchrone **tant que le `git pull` n'a pas été fait** : le code est
+poussé sur GitHub depuis le 2026-09-18 (commit `e1a6635`). Le lot contient aussi,
+depuis la fin du 2026-09-17 : transparence IA (présentation fixe au premier
+échange), prise en charge des photos et vocaux, persistance SQLite, résumé
+quotidien sur Discord.
 
 **Trois choses bloquent une mise en production réelle :**
 
@@ -57,10 +59,14 @@ protéger les conversations escaladées.
 | 13 | Persistance SQLite (`app/base_donnees.py`) : mémoire, verrous et compteurs survivent à un redémarrage | **Validé** : 17/17 le 2026-09-18 (survie au redémarrage, coupe à 40, purges). Reste à vérifier que le volume Docker `donnees` est bien monté sur le serveur |
 | 14 | Résumé quotidien Discord (`app/resume_quotidien.py`, 21 h Paris) + purge des conversations de plus de 30 jours | Rédaction du résumé et purges **validées** (17/17) ; l'envoi réel sur Discord n'a jamais tourné (webhook pas encore créé) |
 
-**Jamais exécuté contre de vrais services** (simulé le 2026-09-17, rien de plus) :
-le regroupement de 10 s, l'envoi via l'API ManyChat, la pose du tag, l'alerte
-Discord et le résumé du soir. C'est précisément ce que le compte de test doit
-prouver.
+**Validé sur le vrai serveur en local** (2026-09-18, 10/10) : sécurité du webhook,
+accusé de réception vide et immédiat, regroupement de deux messages en un seul
+traitement, tâche de fond, appel Claude, et chemin d'échec lisible quand le token
+ManyChat manque.
+
+**Jamais exécuté contre de vrais services** : l'envoi via l'API ManyChat, la pose
+du tag, l'alerte Discord et le résumé du soir. C'est ce que le compte de test doit
+prouver — `scripts/verifier_manychat.py` est fait pour ça.
 
 **Reste à faire pour valider** : commiter et pousser (le serveur tourne encore
 l'ancienne version), configurer le compte ManyChat de test, créer le webhook
@@ -570,6 +576,21 @@ bloc à la prochaine séance — il ne reste que trois arbitrages à rendre en a
   3) alléger le prompt en dernier — chaque consigne a été ajoutée après un échec
   observé, les retirer les rouvre. Rappel d'échelle : Claude pèse ~4 $ sur ~35-45 €
   d'outils mensuels, c'est le plus petit poste de la facture.
+- **Commit et push effectués** (`e1a6635`) : toute la refonte asynchrone est sur
+  GitHub, avec le retrait de `.venv` et des caches (4 824 fichiers). Aucun secret
+  dans le dépôt (vérifié : seul `.env` en contient, et il est ignoré). Le serveur
+  n'a plus qu'à faire `git pull`.
+- **Test bout en bout du vrai serveur en local : 10/10** — uvicorn lancé pour de
+  bon, faux appels ManyChat envoyés dessus. Prouvé : secret invalide rejeté (401),
+  message sans `id_abonne` qui alerte sans planter, accusé de réception vide en
+  moins de 2 s, `en_attente` qui monte à 1 puis retombe à 0, **deux messages
+  fragmentés traités en une seule fois**, et échec d'envoi signalé clairement.
+- **`README.md` complété** : section « Vérifier que tout est bon côté ManyChat »
+  (le script), et section « Mettre à jour le serveur » (la séquence de
+  déploiement, avec le contrôle de `en_attente` à 0 et les logs à garder ouverts).
+- **Commentaire du `Dockerfile` corrigé** : il disait que la mémoire et les verrous
+  vivent en RAM, ce qui n'est plus vrai depuis SQLite. La règle du processus unique
+  tient toujours, mais pour le regroupement seul.
 - **`scripts/verifier_manychat.py` créé** : vérifie la configuration ManyChat
   maillon par maillon sans passer par le serveur — token présent, token accepté
   (donc plan Pro actif), existence du tag `a_traiter_humain`, validité d'un
@@ -596,9 +617,11 @@ bloc à la prochaine séance — il ne reste que trois arbitrages à rendre en a
 
 ### Prochaine séance — à faire
 
-1. **Commiter et pousser** (le commit retirera aussi `.venv` et les caches du
-   dépôt GitHub) pour pouvoir récupérer le nouveau code sur le serveur
-2. **Configurer le compte ManyChat de test** : compte Instagram de test en mode
+1. **Déployer** : `git pull` + `docker compose build` + `up -d` sur le serveur
+   (vérifier `en_attente` = 0 avant), puis garder `docker compose logs -f` ouvert
+2. **Renseigner `TOKEN_MANYCHAT` et `SECRET_WEBHOOK`** dans le `.env` du serveur,
+   puis lancer `python -m scripts.verifier_manychat <subscriber_id> --envoyer`
+3. **Configurer le compte ManyChat de test** : compte Instagram de test en mode
    professionnel relié à une Page Facebook, plan Pro (trial), token API, créer le
    tag `a_traiter_humain`, flow Default Reply avec l'External Request, règle
    « Tag is applied » (Notify Assignees → Mark Open → Remove Tag), pause des

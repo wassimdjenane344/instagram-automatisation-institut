@@ -98,6 +98,24 @@ en dessous.
 ManyChat envoie le message de la cliente et reçoit en retour une réponse **vide** :
 c'est normal. Le serveur répond plus tard, via l'API (voir « Envoi asynchrone »).
 
+### Vérifier que tout est bon côté ManyChat
+
+Avant de déployer, un script teste la configuration maillon par maillon et
+s'arrête au premier problème :
+
+```powershell
+python -m scripts.verifier_manychat                      # lecture seule
+python -m scripts.verifier_manychat <subscriber_id>      # + vérifie l'identifiant
+python -m scripts.verifier_manychat <subscriber_id> --envoyer   # + vrai message de test
+```
+
+Il contrôle dans l'ordre : le token est présent, ManyChat l'accepte (donc le plan
+Pro est actif), le tag `a_traiter_humain` existe, l'identifiant d'abonné est
+valide — et avec `--envoyer`, il envoie vraiment un message et pose le tag. C'est
+le seul test qui prouve la chaîne complète.
+
+Le `subscriber_id` se trouve dans ManyChat : Audience → le contact → Subscriber ID.
+
 ### Commentaires sous les posts / reels
 
 **Pas branché pour l'instant** (à décider avec la cliente). Deux contraintes à
@@ -109,6 +127,25 @@ connaître avant de l'activer :
 - Les réponses du serveur partent toujours en **message privé** (API `sendContent`),
   jamais en réponse publique sous le post. Les consignes « commentaire public » de
   `generation_ia.py` datent d'avant et seront à revoir si on active ce canal.
+
+## Mettre à jour le serveur
+
+```bash
+ssh <serveur>
+cd <dossier du projet>
+curl -s localhost:8000/ | grep en_attente   # doit afficher 0 avant de redémarrer
+git pull
+docker compose build
+docker compose up -d
+docker compose logs -f                      # à garder ouvert pendant les tests
+```
+
+**Vérifier `en_attente` à 0 avant de redémarrer** : les messages en cours de
+regroupement sont perdus au redémarrage.
+
+**Sans `WEBHOOK_DISCORD`, les alertes n'existent que dans les logs.** Pendant une
+phase de test, garder `docker compose logs -f` ouvert : chaque échec y apparaît
+avec le préfixe `[alerte]`.
 
 ## Envoi asynchrone et regroupement des messages
 
