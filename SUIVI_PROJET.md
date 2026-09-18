@@ -7,6 +7,7 @@ trancher. À mettre à jour à chaque séance de travail.
 - `SUIVI_PROJET.md` = ce fichier, l'état réel au jour le jour
 - `PRESENTATION_CLIENTE.md` = la matière pour le rendez-vous commercial
 - `presentation_cliente.html` = le support visuel montré à la cliente
+- `DEPLOIEMENT.md` = la procédure de déploiement, pas à pas
 
 ---
 
@@ -576,6 +577,11 @@ bloc à la prochaine séance — il ne reste que trois arbitrages à rendre en a
   3) alléger le prompt en dernier — chaque consigne a été ajoutée après un échec
   observé, les retirer les rouvre. Rappel d'échelle : Claude pèse ~4 $ sur ~35-45 €
   d'outils mensuels, c'est le plus petit poste de la facture.
+- **`DEPLOIEMENT.md` créé** : procédure complète de déploiement, de la connexion
+  SSH au premier message testé — variables du `.env` (avec le piège
+  `FICHIER_CONNAISSANCES`), `git pull`, les cinq réglages ManyChat, les cinq
+  scénarios à jouer, un tableau symptôme → cause → remède, et le retour en
+  arrière. Le README renvoie dessus au lieu de dupliquer.
 - **Configuration ManyChat vérifiée pour de vrai** (token fourni par Wassim,
   rangé dans le `.env` local) :
   - **Token accepté, compte « Rida Erwan », `is_pro: true`** — le plan Pro est

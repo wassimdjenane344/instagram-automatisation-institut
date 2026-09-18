@@ -11,6 +11,7 @@ Instagram (DM) → ManyChat → notre backend (ce projet) → Claude → répons
 
 ```
 ├── base_connaissances.json     Contenu métier (à remplir) : horaires, tarifs, FAQ, ton
+├── DEPLOIEMENT.md              Procédure de déploiement, pas à pas
 ├── .env.example                Modèle des secrets à copier en .env
 ├── requirements.txt
 ├── app/
@@ -128,38 +129,21 @@ connaître avant de l'activer :
   jamais en réponse publique sous le post. Les consignes « commentaire public » de
   `generation_ia.py` datent d'avant et seront à revoir si on active ce canal.
 
-## Mettre à jour le serveur
+## Déployer et mettre à jour le serveur
+
+La procédure complète — connexion au VPS, variables du `.env`, `git pull`,
+configuration ManyChat, premier test et pannes courantes — est dans
+**[DEPLOIEMENT.md](DEPLOIEMENT.md)**, étape par étape.
+
+Le résumé, quand on connaît déjà la manœuvre :
 
 ```bash
-ssh <serveur>
-cd <dossier du projet>
-
-# 1. Personne n'attend une réponse ? (doit afficher "en_attente": 0)
-curl -s https://<ton-domaine>/
-
-# 2. Récupérer le code et redémarrer
+curl -s https://<ton-domaine>/      # "en_attente" doit valoir 0 avant de redémarrer
 git pull
 docker compose build
 docker compose up -d
-
-# 3. Garder les logs ouverts pendant les tests
 docker compose logs -f bot
 ```
-
-**Vérifier `en_attente` à 0 avant de redémarrer** : les messages en cours de
-regroupement sont perdus au redémarrage.
-
-Le service `bot` n'expose aucun port sur le serveur — c'est Traefik qui route le
-domaine vers lui. Donc `curl localhost:8000` ne répond pas : utiliser l'URL
-publique, ou depuis le serveur :
-
-```bash
-docker compose exec bot python -c "import urllib.request; print(urllib.request.urlopen('http://127.0.0.1:8000/').read().decode())"
-```
-
-**Sans `WEBHOOK_DISCORD`, les alertes n'existent que dans les logs.** Pendant une
-phase de test, garder `docker compose logs -f` ouvert : chaque échec y apparaît
-avec le préfixe `[alerte]`.
 
 ## Envoi asynchrone et regroupement des messages
 
