@@ -576,6 +576,19 @@ bloc à la prochaine séance — il ne reste que trois arbitrages à rendre en a
   3) alléger le prompt en dernier — chaque consigne a été ajoutée après un échec
   observé, les retirer les rouvre. Rappel d'échelle : Claude pèse ~4 $ sur ~35-45 €
   d'outils mensuels, c'est le plus petit poste de la facture.
+- **Configuration ManyChat vérifiée pour de vrai** (token fourni par Wassim,
+  rangé dans le `.env` local) :
+  - **Token accepté, compte « Rida Erwan », `is_pro: true`** — le plan Pro est
+    donc bien actif, l'API et l'External Request sont disponibles.
+  - **Le tag `a_traiter_humain` existe déjà.**
+  - **Aucun contact dans le compte** : toutes les recherches renvoient zéro. C'est
+    pourquoi le `subscriber_id` est introuvable — il n'existe pas encore. Un
+    contact ManyChat naît au premier message reçu sur l'Instagram relié.
+  - ⚠️ **Fuseau horaire du compte ManyChat : Asia/Tokyo.** À passer en Europe/Paris,
+    sinon toutes les heures affichées dans l'Inbox sont décalées de 8 h.
+  - À confirmer au premier vrai message : `page/getInfo` renvoie `username: null`
+    et `id: null`. Peut simplement venir de l'absence d'interaction, mais si le
+    premier DM ne crée aucun contact, c'est que la connexion Instagram est à refaire.
 - **Commit et push effectués** (`e1a6635`) : toute la refonte asynchrone est sur
   GitHub, avec le retrait de `.venv` et des caches (4 824 fichiers). Aucun secret
   dans le dépôt (vérifié : seul `.env` en contient, et il est ignoré). Le serveur
@@ -619,9 +632,14 @@ bloc à la prochaine séance — il ne reste que trois arbitrages à rendre en a
 
 1. **Déployer** : `git pull` + `docker compose build` + `up -d` sur le serveur
    (vérifier `en_attente` = 0 avant), puis garder `docker compose logs -f` ouvert
-2. **Renseigner `TOKEN_MANYCHAT` et `SECRET_WEBHOOK`** dans le `.env` du serveur,
-   puis lancer `python -m scripts.verifier_manychat <subscriber_id> --envoyer`
-3. **Configurer le compte ManyChat de test** : compte Instagram de test en mode
+2. **Renseigner `TOKEN_MANYCHAT` et `SECRET_WEBHOOK`** dans le `.env` du serveur
+   (mêmes valeurs que le `.env` local, déjà rempli)
+3. **Créer le premier contact** : écrire au compte Instagram de test depuis un
+   autre compte Instagram **qui le suit** (sinon le message part dans les Demandes
+   et ne déclenche rien). Puis récupérer son identifiant avec
+   `python -m scripts.verifier_manychat --chercher "<son nom>"`, et prouver la
+   chaîne complète avec `python -m scripts.verifier_manychat <id> --envoyer`
+4. **Finir la configuration du compte ManyChat de test** : compte Instagram de test en mode
    professionnel relié à une Page Facebook, plan Pro (trial), token API, créer le
    tag `a_traiter_humain`, flow Default Reply avec l'External Request, règle
    « Tag is applied » (Notify Assignees → Mark Open → Remove Tag), pause des

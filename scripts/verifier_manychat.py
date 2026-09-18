@@ -6,6 +6,9 @@ Le script s'arrête au premier maillon cassé et dit quoi corriger.
 Par défaut, il ne fait que LIRE (aucun message envoyé à personne) :
     python -m scripts.verifier_manychat
 
+Si tu ne connais pas l'identifiant d'un contact, cherche-le par son nom :
+    python -m scripts.verifier_manychat --chercher "Lea"
+
 Avec l'identifiant d'un abonné (celui de ton compte Instagram de test), il vérifie
 en plus que l'identifiant est valide :
     python -m scripts.verifier_manychat 123456789
@@ -71,7 +74,16 @@ def verifier_token_valide() -> bool:
         if code == 200 and corps.get("status") == "success":
             page = corps.get("data") or {}
             nom = page.get("name") if isinstance(page, dict) else None
-            print(f"OK   Token accepté par ManyChat{f' — page : {nom}' if nom else ''}")
+            print(f"OK   Token accepté par ManyChat{f' — compte : {nom}' if nom else ''}")
+            if isinstance(page, dict) and page.get("is_pro") is False:
+                print("RATÉ Le plan Pro n'est pas actif : l'External Request et l'API ne marcheront pas.")
+                return False
+            if isinstance(page, dict) and page.get("is_pro"):
+                print("OK   Plan Pro actif")
+            fuseau = page.get("timezone") if isinstance(page, dict) else None
+            if fuseau and not str(fuseau).startswith("Europe"):
+                print(f"?    Fuseau horaire du compte ManyChat : {fuseau} — à passer en Europe/Paris,")
+                print("     sinon les heures affichées dans l'Inbox seront décalées.")
             return True
         if code == 404:
             continue  # endpoint absent de cette version de l'API : on essaie le suivant
@@ -99,6 +111,28 @@ def verifier_tag_existe() -> bool:
     print("     → Le créer dans ManyChat : Settings → Tags. L'API ne le crée pas toute seule,")
     print("     et sans lui l'escalade échoue en silence.")
     return False
+
+
+def chercher_abonne(nom: str) -> bool:
+    """Cherche un contact par son nom et affiche son identifiant.
+
+    Utile quand on ne trouve pas le `subscriber_id` : il n'apparaît dans ManyChat
+    qu'une fois que la personne a écrit au compte Instagram.
+    """
+    code, corps = lire("subscriber/findByName", {"name": nom})
+    trouves = corps.get("data") if code == 200 else None
+    if not isinstance(trouves, list):
+        print(f"RATÉ Recherche impossible ({code}) : {corps}")
+        return False
+    if not trouves:
+        print(f"?    Aucun contact ne correspond à « {nom} ».")
+        print("     Un contact n'existe qu'à partir du moment où quelqu'un a écrit au compte")
+        print("     Instagram relié. Écris-lui depuis un autre compte Instagram — qui le suit,")
+        print("     sinon le message part dans les Demandes et ne déclenche rien.")
+        return False
+    for contact in trouves:
+        print(f"OK   {contact.get('name') or '(sans nom)'} → subscriber_id = {contact.get('id')}")
+    return True
 
 
 def verifier_abonne(id_abonne: str) -> bool:
@@ -135,8 +169,9 @@ def envoyer_message_de_test(id_abonne: str) -> bool:
 
 def main():
     arguments = [a for a in sys.argv[1:] if not a.startswith("--")]
-    id_abonne = arguments[0] if arguments else None
     envoyer = "--envoyer" in sys.argv
+    chercher = "--chercher" in sys.argv
+    id_abonne = None if chercher else (arguments[0] if arguments else None)
 
     print("Vérification de la configuration ManyChat")
     print("-" * 60)
@@ -144,6 +179,10 @@ def main():
     if not verifier_token_present() or not verifier_token_valide():
         sys.exit(1)
     verifier_tag_existe()
+
+    if chercher:
+        chercher_abonne(arguments[0] if arguments else "")
+        return
 
     if id_abonne and not verifier_abonne(id_abonne):
         sys.exit(1)
