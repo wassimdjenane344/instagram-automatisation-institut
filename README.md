@@ -133,15 +133,29 @@ connaître avant de l'activer :
 ```bash
 ssh <serveur>
 cd <dossier du projet>
-curl -s localhost:8000/ | grep en_attente   # doit afficher 0 avant de redémarrer
+
+# 1. Personne n'attend une réponse ? (doit afficher "en_attente": 0)
+curl -s https://<ton-domaine>/
+
+# 2. Récupérer le code et redémarrer
 git pull
 docker compose build
 docker compose up -d
-docker compose logs -f                      # à garder ouvert pendant les tests
+
+# 3. Garder les logs ouverts pendant les tests
+docker compose logs -f bot
 ```
 
 **Vérifier `en_attente` à 0 avant de redémarrer** : les messages en cours de
 regroupement sont perdus au redémarrage.
+
+Le service `bot` n'expose aucun port sur le serveur — c'est Traefik qui route le
+domaine vers lui. Donc `curl localhost:8000` ne répond pas : utiliser l'URL
+publique, ou depuis le serveur :
+
+```bash
+docker compose exec bot python -c "import urllib.request; print(urllib.request.urlopen('http://127.0.0.1:8000/').read().decode())"
+```
 
 **Sans `WEBHOOK_DISCORD`, les alertes n'existent que dans les logs.** Pendant une
 phase de test, garder `docker compose logs -f` ouvert : chaque échec y apparaît
