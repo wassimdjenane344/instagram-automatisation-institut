@@ -1,0 +1,835 @@
+<title>Assistante Instagram de l'institut</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&family=Young+Serif&display=swap">
+<style>
+  :root {
+    --ground: #EEF2EF;
+    --surface: #FFFFFF;
+    --surface-2: #E2EAE5;
+    --ink: #15231E;
+    --ink-soft: #4A5C55;
+    --line: #C9D5CE;
+    --accent: #C8356B;
+    --accent-ink: #FFFFFF;
+    --accent-soft: #F6DCE6;
+    --sage: #5E7F71;
+    --on-ink-accent: #F28BAE;
+    --shadow: 0 32px 60px -32px rgba(21, 35, 30, 0.38);
+    --display: "Young Serif", Georgia, "Times New Roman", serif;
+    --body: "Figtree", "Segoe UI", system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground: #0F1714;
+      --surface: #17221E;
+      --surface-2: #213029;
+      --ink: #E5EEE9;
+      --ink-soft: #9DB0A8;
+      --line: #2D3C36;
+      --accent: #F0739E;
+      --accent-ink: #1C0911;
+      --accent-soft: #3B1C2A;
+      --sage: #8DB3A2;
+      --on-ink-accent: #A8285A;
+      --shadow: 0 32px 60px -32px rgba(0, 0, 0, 0.7);
+    }
+  }
+  :root[data-theme="dark"] {
+    --ground: #0F1714;
+    --surface: #17221E;
+    --surface-2: #213029;
+    --ink: #E5EEE9;
+    --ink-soft: #9DB0A8;
+    --line: #2D3C36;
+    --accent: #F0739E;
+    --accent-ink: #1C0911;
+    --accent-soft: #3B1C2A;
+    --sage: #8DB3A2;
+    --on-ink-accent: #A8285A;
+    --shadow: 0 32px 60px -32px rgba(0, 0, 0, 0.7);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+  body {
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--body);
+    font-size: 17px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, h3 { font-family: var(--display); font-weight: 400; line-height: 1.12; margin: 0; text-wrap: balance; }
+  p { margin: 0; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+
+  .wrap { max-width: 1080px; margin-inline: auto; padding-inline: 20px; }
+  .band { padding-block: 88px; }
+  .band.alt { background: var(--surface); }
+  .eyebrow {
+    font-size: 13px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--sage);
+  }
+  .section-head { display: grid; gap: 14px; max-width: 680px; margin-bottom: 48px; }
+  .section-head h2 { font-size: clamp(30px, 4.2vw, 44px); }
+  .section-head p { color: var(--ink-soft); font-size: 18px; }
+
+  /* En-tête */
+  .topbar {
+    position: sticky; top: 0; z-index: 10;
+    background: color-mix(in srgb, var(--ground) 88%, transparent);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  .topbar .wrap { display: flex; align-items: center; gap: 28px; height: 60px; }
+  .brand { font-family: var(--display); font-size: 18px; white-space: nowrap; }
+  .chapters { display: flex; gap: 22px; overflow-x: auto; scrollbar-width: none; }
+  .chapters::-webkit-scrollbar { display: none; }
+  .chapters a {
+    color: var(--ink-soft); text-decoration: none; font-size: 14px; font-weight: 500; white-space: nowrap;
+  }
+  .chapters a:hover { color: var(--accent); }
+
+  /* Ouverture */
+  .opener { padding-block: 72px 88px; }
+  .opener .wrap { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 56px; align-items: center; }
+  .opener h1 { font-size: clamp(38px, 5.6vw, 64px); margin-block: 16px 22px; }
+  .opener h1 em { font-style: normal; color: var(--accent); }
+  .opener .lede { font-size: 19px; color: var(--ink-soft); max-width: 540px; }
+  .facts { display: flex; flex-wrap: wrap; gap: 10px 26px; margin-top: 30px; }
+  .facts span { font-size: 15px; font-weight: 600; }
+  .facts span::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); margin-right: 9px; vertical-align: 2px; }
+
+  /* Téléphone */
+  .phone {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 30px;
+    padding: 16px; width: 100%; max-width: 370px; box-shadow: var(--shadow); justify-self: center;
+  }
+  .phone-top {
+    display: flex; align-items: center; gap: 10px; padding: 4px 6px 12px; border-bottom: 1px solid var(--line);
+  }
+  .avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; font-family: var(--display); font-size: 15px; flex-shrink: 0; }
+  .phone-name { font-weight: 600; font-size: 15px; line-height: 1.2; }
+  .phone-sub { font-size: 12px; color: var(--ink-soft); }
+  .tag-exemple { margin-left: auto; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-soft); border: 1px solid var(--line); border-radius: 999px; padding: 2px 9px; }
+  .thread { display: flex; flex-direction: column; gap: 8px; padding: 16px 4px 6px; }
+  .bubble { max-width: 84%; padding: 10px 14px; border-radius: 19px; font-size: 15px; line-height: 1.42; }
+  .bubble.in { align-self: flex-start; background: var(--surface-2); border-bottom-left-radius: 6px; }
+  .bubble.out { align-self: flex-end; background: var(--accent); color: var(--accent-ink); border-bottom-right-radius: 6px; }
+  .bubble.media { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--ink-soft); background: transparent; border: 1px dashed var(--line); }
+  .stamp { align-self: center; font-size: 12px; color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+  .note {
+    align-self: center; text-align: center; font-size: 13px; color: var(--ink-soft);
+    border: 1px dashed var(--line); border-radius: 999px; padding: 5px 14px; max-width: 92%;
+  }
+  .note.alert { color: var(--accent); border-color: var(--accent); }
+  .caption { text-align: center; font-size: 13px; color: var(--ink-soft); margin-top: 12px; }
+
+  /* Constat */
+  .pains { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border-top: 1px solid var(--line); }
+  .pain { padding: 28px 28px 8px 0; display: grid; gap: 10px; align-content: start; }
+  .pain + .pain { padding-left: 28px; border-left: 1px solid var(--line); }
+  .pain h3 { font-size: 23px; }
+  .pain p { color: var(--ink-soft); }
+  .question {
+    margin-top: 44px; padding: 22px 26px; background: var(--accent-soft); border-radius: 14px;
+    display: grid; gap: 6px; max-width: 760px;
+  }
+  .question strong { font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); }
+
+  /* Fonctionnement */
+  .flow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; counter-reset: step; }
+  .flow-step { position: relative; padding: 26px; background: var(--surface); border-radius: 16px; display: grid; gap: 10px; align-content: start; }
+  .flow-step::before {
+    counter-increment: step; content: counter(step);
+    font-family: var(--display); font-size: 15px; width: 32px; height: 32px; border-radius: 50%;
+    display: grid; place-items: center; background: var(--ink); color: var(--ground);
+  }
+  .flow-step h3 { font-size: 22px; }
+  .flow-step p { color: var(--ink-soft); font-size: 16px; }
+  .flow-step:not(:last-child)::after {
+    content: "→"; position: absolute; right: -16px; top: 30px; color: var(--sage); font-size: 20px;
+  }
+  .behind { margin-top: 28px; font-size: 15px; color: var(--ink-soft); max-width: 760px; }
+
+  /* Scénarios */
+  .scenarios { display: grid; grid-template-columns: 1fr 380px; gap: 48px; align-items: start; }
+  .tablist { display: grid; gap: 8px; }
+  .tab {
+    font: inherit; text-align: left; cursor: pointer; background: transparent; color: var(--ink);
+    border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px;
+    display: grid; gap: 2px; transition: border-color .2s, background .2s;
+  }
+  .tab small { color: var(--ink-soft); font-size: 14px; }
+  .tab strong { font-weight: 600; font-size: 17px; }
+  .tab:hover { border-color: var(--sage); }
+  .tab[aria-selected="true"] { background: var(--surface); border-color: var(--accent); }
+  .tab[aria-selected="true"] strong { color: var(--accent); }
+  .takeaway { margin-top: 26px; padding-left: 18px; border-left: 2px solid var(--accent); font-size: 18px; max-width: 520px; }
+  .panel .thread { min-height: 330px; }
+  .panel.play .thread > * { animation: rise .45s ease both; animation-delay: calc(var(--i, 0) * 380ms); }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  /* Garanties */
+  .never { display: grid; grid-template-columns: repeat(2, 1fr); column-gap: 48px; }
+  .never li { list-style: none; padding: 18px 0; border-top: 1px solid var(--line); display: grid; gap: 4px; }
+  .never ul { margin: 0; padding: 0; display: contents; }
+  .never strong { font-size: 18px; font-weight: 600; }
+  .never span { color: var(--ink-soft); font-size: 16px; }
+  .control { margin-top: 56px; display: grid; grid-template-columns: 0.8fr 1.2fr; gap: 48px; align-items: start; }
+  .control h3 { font-size: 30px; }
+  .control-list { display: grid; gap: 16px; }
+  .control-list p { color: var(--ink-soft); }
+  .control-list b { color: var(--ink); font-weight: 600; }
+
+  /* Avant / après */
+  .compare { border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: var(--surface); }
+  .compare-row { display: grid; grid-template-columns: 1fr 1fr; }
+  .compare-row > div { padding: 18px 24px; }
+  .compare-row + .compare-row { border-top: 1px solid var(--line); }
+  .compare-row > div:first-child { color: var(--ink-soft); border-right: 1px solid var(--line); }
+  .compare-row > div:last-child { font-weight: 500; }
+  .compare-head > div { font-size: 13px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; padding-block: 14px; }
+  .compare-head > div:last-child { color: var(--accent); }
+  .candid {
+    margin-top: 40px; display: grid; grid-template-columns: auto 1fr; gap: 22px; align-items: start;
+    padding: 26px 28px; border: 1px solid var(--line); border-radius: 16px; background: var(--ground);
+  }
+  .candid .mark { font-family: var(--display); font-size: 40px; line-height: 1; color: var(--sage); }
+  .candid h3 { font-size: 22px; margin-bottom: 8px; }
+  .candid p + p { margin-top: 10px; }
+  .candid p { color: var(--ink-soft); }
+  .candid p b { color: var(--ink); }
+
+  /* Module vidéo */
+  .video-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; }
+  .study { display: grid; gap: 18px; align-content: start; }
+  .study p { color: var(--ink-soft); font-size: 18px; }
+  .study p.study-lede { color: var(--ink); font-size: 22px; line-height: 1.45; }
+  .study b { font-weight: 600; color: var(--ink); }
+  .text-link { justify-self: start; color: var(--accent); font-weight: 600; text-decoration: none; border-bottom: 1px solid currentColor; }
+  .status {
+    background: var(--ink); color: var(--ground); border-radius: 18px; padding: 32px;
+    display: grid; gap: 20px;
+  }
+  .status .eyebrow { color: var(--on-ink-accent); }
+  .status h3 { font-size: 28px; }
+  .status > p { color: color-mix(in srgb, var(--ground) 80%, var(--ink)); }
+  .status-item { display: grid; gap: 4px; padding-top: 16px; border-top: 1px solid color-mix(in srgb, var(--ground) 22%, transparent); }
+  .status-item b { font-weight: 600; }
+  .status-item p { color: color-mix(in srgb, var(--ground) 76%, var(--ink)); font-size: 16px; }
+
+  /* Pilotage ManyChat */
+  .app-callout {
+    margin-top: 56px; padding-top: 40px; border-top: 1px solid var(--line);
+    display: grid; grid-template-columns: 0.8fr 1.2fr; gap: 20px 48px; align-items: start;
+  }
+  .app-callout h3 { font-size: 28px; margin-top: 10px; }
+  .app-points { display: grid; gap: 14px; }
+  .app-points p { color: var(--ink-soft); }
+  .app-points b { color: var(--ink); font-weight: 600; }
+  .app-note { grid-column: 1 / -1; padding: 16px 20px; background: var(--ground); border-radius: 12px; color: var(--ink-soft); font-size: 15px; }
+
+  /* Coûts */
+  .cost-flow { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 30px; }
+  .cost-node {
+    position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 16px;
+    padding: 22px; display: grid; gap: 8px; align-content: start;
+  }
+  .cost-node:not(:last-child)::after {
+    content: "→"; position: absolute; right: -24px; top: 50%; transform: translateY(-50%);
+    color: var(--accent); font-size: 20px; font-weight: 600;
+  }
+  .cost-name { font-family: var(--display); font-size: 20px; line-height: 1.2; }
+  .cost-node p { color: var(--ink-soft); font-size: 15px; }
+  .price {
+    justify-self: start; font-weight: 600; font-size: 14px; font-variant-numeric: tabular-nums;
+    background: var(--accent-soft); color: var(--accent); border-radius: 999px; padding: 3px 12px;
+  }
+  .price.free { background: color-mix(in srgb, var(--sage) 18%, transparent); color: var(--sage); }
+  .price.muted { background: transparent; border: 1px solid var(--line); color: var(--ink); }
+  .who { font-size: 13px; color: var(--ink-soft); }
+  .cost-return {
+    margin-top: 16px; padding: 12px 18px; border: 1px dashed var(--line); border-radius: 12px;
+    color: var(--ink-soft); font-size: 15px; text-align: center;
+  }
+  .cost-total { margin-top: 32px; display: grid; gap: 6px; }
+  .cost-total div { font-size: 19px; }
+  .cost-total b { font-family: var(--display); font-weight: 400; font-size: 28px; }
+  .cost-total small { color: var(--ink-soft); font-size: 14px; max-width: 720px; }
+  .cost-option { margin-top: 40px; padding: 24px 26px; border: 1px dashed var(--line); border-radius: 16px; display: grid; gap: 16px; }
+  .cost-option-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .cost-option-grid > div { display: grid; gap: 8px; align-content: start; }
+  .cost-option p { color: var(--ink-soft); font-size: 15px; }
+
+  /* Mise en place */
+  .setup { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .setup-card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 26px; display: grid; gap: 10px; align-content: start; }
+  .setup-card h3 { font-size: 22px; }
+  .setup-card p { color: var(--ink-soft); font-size: 16px; }
+  .two { margin-top: 56px; display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; }
+  .two h3 { font-size: 26px; margin-bottom: 18px; }
+  .checklist { margin: 0; padding: 0; display: grid; gap: 0; }
+  .checklist li { list-style: none; padding: 11px 0 11px 30px; border-top: 1px solid var(--line); position: relative; }
+  .checklist li::before { content: ""; position: absolute; left: 2px; top: 17px; width: 13px; height: 13px; border: 1.5px solid var(--sage); border-radius: 3px; }
+  .timeline { margin: 0; padding: 0; display: grid; gap: 0; counter-reset: t; }
+  .timeline li { list-style: none; display: grid; grid-template-columns: 40px 1fr; gap: 14px; padding: 14px 0; border-top: 1px solid var(--line); }
+  .timeline li::before { counter-increment: t; content: counter(t); font-family: var(--display); font-size: 20px; color: var(--accent); }
+  .timeline b { display: block; font-weight: 600; }
+  .timeline span { color: var(--ink-soft); font-size: 16px; }
+  .prereq { margin-top: 28px; font-size: 15px; color: var(--ink-soft); }
+  .prereq b { color: var(--ink); font-weight: 600; }
+
+  /* Investissement */
+  .invest { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .invest-card { border: 1px solid var(--line); border-radius: 16px; padding: 28px; background: var(--ground); display: grid; gap: 12px; align-content: start; }
+  .invest-card h3 { font-size: 24px; }
+  .invest-card .when { font-size: 13px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--sage); }
+  .invest-card ul { margin: 0; padding-left: 18px; color: var(--ink-soft); display: grid; gap: 4px; }
+  .invest-note { margin-top: 24px; color: var(--ink-soft); font-size: 15px; max-width: 760px; }
+  .later { margin-top: 64px; }
+  .later h3 { font-size: 26px; margin-bottom: 20px; }
+  .later-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; border-top: 1px solid var(--line); }
+  .later-row div { padding: 20px 24px 0 0; display: grid; gap: 6px; }
+  .later-row div + div { padding-left: 24px; border-left: 1px solid var(--line); }
+  .later-row b { font-weight: 600; }
+  .later-row span { color: var(--ink-soft); font-size: 16px; }
+
+  /* Clôture */
+  .closing { padding-block: 96px; text-align: left; }
+  .closing .wrap { display: grid; gap: 18px; max-width: 820px; margin-inline: auto; }
+  .closing h2 { font-size: clamp(32px, 4.6vw, 52px); }
+  .closing h2 em { font-style: normal; color: var(--accent); }
+  .closing p { font-size: 19px; color: var(--ink-soft); }
+
+  @media (max-width: 900px) {
+    .opener .wrap, .scenarios, .video-grid, .control, .two, .app-callout { grid-template-columns: 1fr; }
+    .cost-flow { grid-template-columns: 1fr; }
+    .cost-node:not(:last-child)::after { content: "↓"; right: auto; left: 50%; top: auto; bottom: -27px; transform: translateX(-50%); }
+    .scenarios .phone { justify-self: start; }
+    .flow, .setup { grid-template-columns: 1fr; }
+    .flow-step:not(:last-child)::after { content: "↓"; right: auto; left: 38px; top: auto; bottom: -24px; }
+    .pains, .later-row { grid-template-columns: 1fr; }
+    .pain + .pain, .later-row div + div { padding-left: 0; border-left: 0; border-top: 1px solid var(--line); }
+    .later-row div { padding-bottom: 18px; }
+    .invest { grid-template-columns: 1fr; }
+    .band { padding-block: 64px; }
+  }
+  @media (max-width: 600px) {
+    body { font-size: 16px; }
+    .never { grid-template-columns: 1fr; }
+    .compare-row { grid-template-columns: 1fr; }
+    .compare-row > div:first-child { border-right: 0; padding-bottom: 4px; }
+    .compare-row > div:last-child { padding-top: 0; }
+    .compare-head { display: none; }
+    .compare-row > div:first-child::before { content: "Aujourd'hui · "; font-weight: 600; }
+    .compare-row > div:last-child::before { content: "Avec l'assistante · "; color: var(--accent); font-weight: 600; }
+    .candid { grid-template-columns: 1fr; gap: 8px; }
+    .cost-option-grid { grid-template-columns: 1fr; }
+    .tablist { grid-auto-flow: column; grid-auto-columns: 78%; overflow-x: auto; padding-bottom: 6px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .panel.play .thread > * { animation: none; }
+  }
+</style>
+
+<header class="topbar">
+  <div class="wrap">
+    <div class="brand">Votre assistante Instagram</div>
+    <nav class="chapters" aria-label="Chapitres">
+      <a href="#constat">Le constat</a>
+      <a href="#fonctionnement">Comment ça marche</a>
+      <a href="#exemples">En situation</a>
+      <a href="#garanties">Garanties</a>
+      <a href="#video">Vidéo</a>
+      <a href="#mise-en-place">Mise en place</a>
+      <a href="#couts">Coûts</a>
+      <a href="#investissement">Investissement</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="opener">
+    <div class="wrap">
+      <div>
+        <div class="eyebrow">Automatisation Instagram pour votre institut</div>
+        <h1>Vos messages ont une réponse, <em>même pendant vos soins.</em></h1>
+        <p class="lede">Une assistante virtuelle répond à vos clientes avec vos tarifs et vos horaires, et vous passe la main dès que c'est délicat.</p>
+        <div class="facts">
+          <span>Réponse en quelques secondes</span>
+          <span>Transparente avec vos clientes</span>
+          <span>Vous gardez la main</span>
+        </div>
+      </div>
+      <div class="phone" aria-label="Exemple de conversation un dimanche soir">
+        <div class="phone-top">
+          <div class="avatar" aria-hidden="true">É</div>
+          <div>
+            <div class="phone-name">L'Écrin Beauté</div>
+            <div class="phone-sub">Messages Instagram</div>
+          </div>
+          <span class="tag-exemple">Exemple</span>
+        </div>
+        <div class="thread">
+          <span class="stamp">Dimanche · 22:47</span>
+          <div class="bubble in">Bonsoir ! Vous faites les soins du visage ? C'est combien ?</div>
+          <div class="bubble out">Bonjour ! Je suis l'assistante virtuelle de L'Écrin Beauté 💛</div>
+          <div class="bubble out">Oui, deux soins : le Soin hydratant éclat à 55 € (1 h) et l'anti-âge premium à 85 € (1 h 15). Plutôt hydratation ou fermeté ?</div>
+          <span class="stamp">22:47</span>
+        </div>
+        <p class="caption">Réponse envoyée pendant que l'institut était fermé.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band alt" id="constat">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">Le constat</div>
+        <h2>Instagram vous fait gagner des clientes. Et vous prend vos soirées.</h2>
+      </div>
+      <div class="pains">
+        <div class="pain">
+          <h3>Les mêmes questions, encore et encore</h3>
+          <p>« C'est combien ? », « Vous êtes ouverte samedi ? » — des dizaines de fois par semaine.</p>
+        </div>
+        <div class="pain">
+          <h3>Des réponses entre deux clientes</h3>
+          <p>Un œil sur le téléphone pendant une pause, alors que la cliente en cabine mérite toute votre attention.</p>
+        </div>
+        <div class="pain">
+          <h3>Une cliente qui attend va voir ailleurs</h3>
+          <p>Un message du dimanche soir lu le mardi, c'est souvent un rendez-vous pris ailleurs.</p>
+        </div>
+      </div>
+      <div class="question">
+        <strong>Et chez vous ?</strong>
+        <p>Combien de messages recevez-vous par semaine, et combien de temps y passez-vous — le soir compris ?</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="fonctionnement">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">Comment ça marche</div>
+        <h2>Trois temps, et vous n'avez rien à manipuler.</h2>
+      </div>
+      <div class="flow">
+        <div class="flow-step">
+          <h3>Une cliente vous écrit</h3>
+          <p>En message privé sur Instagram, à n'importe quelle heure, comme elle le fait déjà aujourd'hui.</p>
+        </div>
+        <div class="flow-step">
+          <h3>L'assistante lit votre fiche</h3>
+          <p>Vos prestations, vos prix, vos horaires, votre adresse, vos règles — tout ce que vous lui avez confié, et rien d'autre.</p>
+        </div>
+        <div class="flow-step">
+          <h3>Elle répond, ou vous transmet</h3>
+          <p>Une réponse fidèle à votre fiche. Si le sujet est délicat, elle dit à la cliente qu'elle vous transmet, vous alerte — puis elle s'efface de cette conversation.</p>
+        </div>
+      </div>
+      <p class="behind"><b>Elle se présente dès le premier message comme votre assistante virtuelle.</b> C'est obligatoire depuis août 2026, et vos clientes savent tout de suite à qui elles parlent. En coulisses : ManyChat, partenaire officiel de Meta, et une intelligence artificielle, configurés et surveillés pour vous.</p>
+    </div>
+  </section>
+
+  <section class="band alt" id="exemples">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">En situation</div>
+        <h2>Sept conversations que vous recevez déjà.</h2>
+        <p>Choisissez une situation pour voir comment l'assistante réagit. Les tarifs sont ceux d'un institut de démonstration — ce seront les vôtres.</p>
+      </div>
+      <div class="scenarios">
+        <div>
+          <div class="tablist" role="tablist" aria-label="Situations">
+            <button class="tab" role="tab" id="tab-prix" aria-controls="panel-prix" aria-selected="true" tabindex="0">
+              <strong>Une question de prix</strong><small>La plus fréquente</small>
+            </button>
+            <button class="tab" role="tab" id="tab-plusieurs" aria-controls="panel-plusieurs" aria-selected="false" tabindex="-1">
+              <strong>Elle écrit en plusieurs fois</strong><small>« Bonjour », puis la vraie question</small>
+            </button>
+            <button class="tab" role="tab" id="tab-rdv" aria-controls="panel-rdv" aria-selected="false" tabindex="-1">
+              <strong>Une demande de rendez-vous</strong><small>Vous confirmez toujours</small>
+            </button>
+            <button class="tab" role="tab" id="tab-delicat" aria-controls="panel-delicat" aria-selected="false" tabindex="-1">
+              <strong>Un sujet délicat</strong><small>Réclamation, réaction, remboursement</small>
+            </button>
+            <button class="tab" role="tab" id="tab-remise" aria-controls="panel-remise" aria-selected="false" tabindex="-1">
+              <strong>Une demande de remise</strong><small>Le non est déjà écrit</small>
+            </button>
+            <button class="tab" role="tab" id="tab-photo" aria-controls="panel-photo" aria-selected="false" tabindex="-1">
+              <strong>Elle envoie une photo</strong><small>Ou un message vocal</small>
+            </button>
+            <button class="tab" role="tab" id="tab-inconnu" aria-controls="panel-inconnu" aria-selected="false" tabindex="-1">
+              <strong>Une question que vous n'aviez pas prévue</strong><small>Elle demande au lieu d'inventer</small>
+            </button>
+          </div>
+          <p class="takeaway" id="takeaway">Le prix vient de votre fiche, jamais inventé. Et quand elle répond « le premier », l'assistante comprend : elle suit la conversation.</p>
+        </div>
+
+        <div class="phone">
+          <div class="phone-top">
+            <div class="avatar" aria-hidden="true">É</div>
+            <div>
+              <div class="phone-name">L'Écrin Beauté</div>
+              <div class="phone-sub">Messages Instagram</div>
+            </div>
+            <span class="tag-exemple">Exemple</span>
+          </div>
+
+          <div class="panel" role="tabpanel" id="panel-prix" aria-labelledby="tab-prix" data-takeaway="Le prix vient de votre fiche, jamais inventé. Et quand elle répond « le premier », l'assistante comprend : elle suit la conversation.">
+            <div class="thread">
+              <div class="bubble in" style="--i:0">bonjour, c'est combien un soin du visage ?</div>
+              <div class="bubble out" style="--i:1">Bonjour ! Je suis l'assistante virtuelle de L'Écrin Beauté 💛</div>
+              <div class="bubble out" style="--i:2">Deux soins du visage : le Soin hydratant éclat à 55 € (1 h) et l'anti-âge premium à 85 € (1 h 15). Plutôt hydratation ou fermeté ?</div>
+              <div class="bubble in" style="--i:3">le premier</div>
+              <div class="bubble out" style="--i:4">Parfait ! Nettoyage, gommage, masque hydratant et modelage du visage : 55 € pour 1 h.</div>
+            </div>
+          </div>
+
+          <div class="panel" role="tabpanel" id="panel-plusieurs" aria-labelledby="tab-plusieurs" hidden data-takeaway="Une seule réponse, complète, qui répond à tout — au lieu de trois réponses décousues. L'assistante attend simplement que la cliente ait fini d'écrire.">
+            <div class="thread">
+              <div class="bubble in" style="--i:0">Bonjour</div>
+              <div class="bubble in" style="--i:1">vous êtes ouverte le samedi ?</div>
+              <div class="bubble in" style="--i:2">et il y a un parking ?</div>
+              <span class="note" style="--i:3">L'assistante attend qu'elle ait fini d'écrire</span>
+              <div class="bubble out" style="--i:4">Bonjour ! Je suis l'assistante virtuelle de L'Écrin Beauté 💛</div>
+              <div class="bubble out" style="--i:5">Oui, le samedi de 9 h à 17 h. Et il y a un parking gratuit juste devant l'institut, rue des Lilas.</div>
+            </div>
+          </div>
+
+          <div class="panel" role="tabpanel" id="panel-rdv" aria-labelledby="tab-rdv" hidden data-takeaway="Elle recueille le soin et le créneau, puis vous transmet une demande complète, en une seule alerte. Ensuite elle se tait sur cette conversation : c'est vous qui confirmez le rendez-vous, sans qu'elle réponde par-dessus vous.">
+            <div class="thread">
+              <div class="bubble in" style="--i:0">je voudrais un rdv jeudi en fin de journée</div>
+              <div class="bubble out" style="--i:1">Avec plaisir ! Pour quel soin souhaitez-vous venir jeudi ?</div>
+              <div class="bubble in" style="--i:2">le soin hydratant</div>
+              <div class="bubble out" style="--i:3">Parfait, un Soin hydratant éclat jeudi en fin de journée ✨ Je transmets votre demande à Julie, elle revient vers vous très vite pour confirmer 💛</div>
+              <span class="note alert" style="--i:4">Alerte dans votre appli ManyChat</span>
+              <span class="note" style="--i:5">Vous confirmez le créneau vous-même</span>
+              <span class="note" style="--i:6">Ici, l'assistante ne répond plus toute seule</span>
+            </div>
+          </div>
+
+          <div class="panel" role="tabpanel" id="panel-delicat" aria-labelledby="tab-delicat" hidden data-takeaway="Sur une réclamation, une réaction de peau ou un remboursement, l'assistante n'improvise rien : un message écrit à l'avance prévient la cliente, et c'est vous qui répondez. Toujours. Même si la cliente réécrit derrière, l'assistante reste silencieuse.">
+            <div class="thread">
+              <div class="bubble in" style="--i:0">j'ai eu une réaction après mon épilation, je ne suis vraiment pas contente</div>
+              <div class="bubble out" style="--i:1">Je transmets tout de suite votre message à Julie, elle revient vers vous très vite 💛</div>
+              <span class="note" style="--i:2">Message prévu à l'avance, sans IA</span>
+              <span class="note alert" style="--i:3">Alerte immédiate dans votre appli ManyChat</span>
+              <span class="note" style="--i:4">L'assistante se retire : plus aucune réponse automatique ici</span>
+            </div>
+          </div>
+
+          <div class="panel" role="tabpanel" id="panel-remise" aria-labelledby="tab-remise" hidden data-takeaway="Vous décidez une fois pour toutes de ce que vous refusez. L'assistante le dit poliment — et vous n'avez plus à dire non vous-même, même quand une cliente assure que vous aviez promis un geste.">
+            <div class="thread">
+              <div class="bubble in" style="--i:0">vous faites un petit geste si je prends deux soins ?</div>
+              <div class="bubble out" style="--i:1">Les tarifs de l'institut sont fixes, sans remise personnalisée — mais des offres sont parfois publiées sur Instagram, gardez l'œil ouvert !</div>
+            </div>
+          </div>
+
+          <div class="panel" role="tabpanel" id="panel-photo" aria-labelledby="tab-photo" hidden data-takeaway="Elle ne voit pas les photos et n'écoute pas les vocaux — et elle ne fait pas semblant. Dès qu'il faut votre œil, elle vous passe la main avec la conversation.">
+            <div class="thread">
+              <div class="bubble in media" style="--i:0">📷 Photo</div>
+              <div class="bubble in" style="--i:1">bonjour, vous pensez que c'est faisable sur mes sourcils ?</div>
+              <div class="bubble out" style="--i:2">Bonjour ! Je suis l'assistante virtuelle de L'Écrin Beauté 💛</div>
+              <div class="bubble out" style="--i:3">Je ne peux pas voir les photos, mais Julie, si : je lui transmets tout de suite, elle revient vers vous très vite ✨</div>
+              <span class="note alert" style="--i:4">Alerte dans votre appli ManyChat</span>
+              <span class="note" style="--i:5">Vous regardez la photo et vous répondez</span>
+            </div>
+          </div>
+
+          <div class="panel" role="tabpanel" id="panel-inconnu" aria-labelledby="tab-inconnu" hidden data-takeaway="Elle ne décide jamais à votre place de ce que vous ne faites pas. Ce que vous ne proposez pas, vous le dictez une fois — elle répond non elle-même. Pour tout le reste, elle vous demande : pas question de renvoyer une cliente par erreur.">
+            <div class="thread">
+              <div class="bubble in" style="--i:0">bonjour, est-ce que vous faites le maillot intégral ?</div>
+              <div class="bubble out" style="--i:1">Bonjour ! Je suis l'assistante virtuelle de L'Écrin Beauté 💛</div>
+              <div class="bubble out" style="--i:2">Je vérifie ça auprès de Julie et je reviens vers vous très vite ✨</div>
+              <span class="note" style="--i:3">Cette prestation n'est pas dans votre fiche</span>
+              <span class="note alert" style="--i:4">Alerte dans votre appli ManyChat</span>
+              <span class="note" style="--i:5">Elle ne dira jamais « non » à votre place</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="garanties">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">Garanties</div>
+        <h2>Ce que votre assistante ne fera jamais.</h2>
+      </div>
+      <div class="never">
+        <ul>
+          <li><strong>Inventer un prix ou un horaire</strong><span>Sur un fait précis, elle s'en tient à votre fiche. Si elle ne sait pas, elle ne devine pas : elle vous demande.</span></li>
+          <li><strong>Décider ce que vous ne faites pas</strong><span>Elle ne répond « non, on ne le propose pas » que pour ce que vous avez listé vous-même. Sinon elle vérifie auprès de vous.</span></li>
+          <li><strong>Donner un conseil médical</strong><span>Grossesse, allergie, peau sensible : c'est vous, systématiquement.</span></li>
+          <li><strong>Confirmer un rendez-vous sans vous</strong><span>Elle recueille la demande, vous choisissez le créneau.</span></li>
+          <li><strong>Accorder une remise ou un geste</strong><span>Rien que vous n'ayez décidé à l'avance, même si une cliente affirme que vous l'avez promis.</span></li>
+          <li><strong>Improviser sur une réclamation</strong><span>Un message prévu à l'avance prévient la cliente, et vous êtes alertée immédiatement.</span></li>
+          <li><strong>Interpréter une photo ou un vocal</strong><span>Elle ne voit pas les images et n'écoute pas les messages vocaux. Quand il faut votre œil, elle vous transmet plutôt que de deviner.</span></li>
+          <li><strong>Se faire passer pour vous</strong><span>Elle se présente comme votre assistante virtuelle, et vous transmet quand c'est à vous de répondre.</span></li>
+        </ul>
+      </div>
+      <div class="control">
+        <h3>Vous restez aux commandes.</h3>
+        <div class="control-list">
+          <p><b>Dès qu'elle vous passe la main</b>, elle se tait sur cette conversation : pendant 24 h, plus aucune réponse automatique, même si la cliente réécrit. Vous répondez tranquillement, sans robot qui parle par-dessus vous.</p>
+          <p><b>Dès que vous répondez vous-même</b> depuis l'application ManyChat, l'assistante se met aussi en retrait, y compris sur une conversation ordinaire.</p>
+          <p><b>Vous voyez tout</b> : chaque conversation, chaque réponse, à tout moment, dans l'application ManyChat.</p>
+          <p><b>Ce qu'elle sait dire, c'est vous qui l'écrivez.</b> Un tarif change, une formulation ne vous ressemble pas ? On la modifie.</p>
+          <p><b>Les conversations sont gardées 30 jours</b>, le temps que l'assistante suive le fil d'un échange, puis effacées.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band alt" id="benefices">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">Ce qui change pour vous</div>
+        <h2>Pas un robot qui vous remplace. Un filtre qui vous rend du temps.</h2>
+      </div>
+      <div class="compare" role="table" aria-label="Aujourd'hui et avec l'assistante">
+        <div class="compare-row compare-head" role="row"><div role="columnheader">Aujourd'hui</div><div role="columnheader">Avec l'assistante</div></div>
+        <div class="compare-row" role="row"><div role="cell">Réponse en quelques heures, parfois le lendemain</div><div role="cell">Réponse en quelques secondes, le soir et le dimanche compris</div></div>
+        <div class="compare-row" role="row"><div role="cell">Les mêmes questions répétées toute la journée</div><div role="cell">Vous ne voyez plus que ce qui mérite votre attention</div></div>
+        <div class="compare-row" role="row"><div role="cell">Le téléphone consulté entre deux clientes</div><div role="cell">Toute votre attention pour la cliente en cabine</div></div>
+        <div class="compare-row" role="row"><div role="cell">Dire non soi-même aux négociations</div><div role="cell">Un refus déjà écrit, appliqué avec tact</div></div>
+      </div>
+
+      <div class="candid">
+        <div class="mark" aria-hidden="true">i</div>
+        <div>
+          <h3>Un point à connaître, en toute transparence</h3>
+          <p><b>Vos clientes qui vous suivent déjà sont prises en charge dès le premier mot</b> — et ce sont la grande majorité de vos messages.</p>
+          <p>Quand une personne qui ne vous suit pas vous écrit pour la toute première fois, Instagram range son message dans vos « Demandes », et l'outil que nous utilisons ne peut pas y répondre automatiquement. <b>Vous acceptez d'un geste, et l'assistante prend le relais</b> pour toute la suite de la conversation. Vous n'avez rien à rédiger.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" id="video">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">Piste à l'étude · Vidéo</div>
+        <h2>Et des reels avec un avatar à votre image ?</h2>
+      </div>
+      <div class="video-grid">
+        <div class="study">
+          <p class="study-lede">C'est une technologie que j'étudie en ce moment. <b>Aujourd'hui, elle coûte très cher</b> : un abonnement mensuel, puis chaque vidéo facturée à la seconde.</p>
+          <p>Je continue de regarder ce qui pourrait vraiment valoir le coup pour vous. Si une option tient la route, je reviens vers vous avec des chiffres précis.</p>
+          <a class="text-link" href="#couts">Voir le détail des coûts</a>
+        </div>
+        <div class="status">
+          <div class="eyebrow">Ce qui change dès maintenant</div>
+          <h3>Le temps gagné sur vos messages, c'est du temps pour vos reels.</h3>
+          <p>Plus besoin de répondre aux mêmes questions le soir ou entre deux clientes. Ce temps-là, vous pouvez le consacrer à ce qui fait grandir votre compte : vos propres vidéos.</p>
+          <div class="status-item">
+            <b>Vos vidéos, avec votre vraie voix</b>
+            <p>Votre savoir-faire, filmé par vous. C'est ce que vos clientes viennent chercher sur votre compte.</p>
+          </div>
+          <div class="status-item">
+            <b>Plus de visibilité, et l'assistante suit</b>
+            <p>Quand un reel vous amène de nouveaux messages, l'assistante est déjà là pour y répondre. Vous, vous préparez le suivant.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band alt" id="mise-en-place">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">Mise en place</div>
+        <h2>Votre seul geste technique : m'inviter.</h2>
+      </div>
+      <div class="setup">
+        <div class="setup-card">
+          <h3>Le compte reste le vôtre</h3>
+          <p>Tout est créé à votre nom, sur vos comptes. Si un jour nous arrêtons, vous gardez tout : conversations, réglages, historique.</p>
+        </div>
+        <div class="setup-card">
+          <h3>Vous m'ajoutez en administrateur</h3>
+          <p>Une invitation par email, deux clics. Vous pouvez retirer cet accès quand vous le souhaitez.</p>
+        </div>
+        <div class="setup-card">
+          <h3>Je m'occupe du reste</h3>
+          <p>Configuration, hébergement, surveillance, corrections, améliorations. Vous n'avez rien de technique à toucher.</p>
+        </div>
+      </div>
+
+      <div class="app-callout">
+        <div>
+          <div class="eyebrow">Votre poste de pilotage</div>
+          <h3>Tout se suit depuis l'application ManyChat.</h3>
+        </div>
+        <div class="app-points">
+          <p><b>Les alertes</b> quand l'assistante vous passe la main, directement sur votre téléphone.</p>
+          <p><b>Les conversations</b> : ce que l'assistante a répondu, et celles qui vous attendent.</p>
+          <p><b>Vos réponses</b> : quand vous reprenez une conversation, vous répondez depuis l'application et l'assistante se met en retrait.</p>
+        </div>
+        <p class="app-note">Vos messages restent visibles dans Instagram, mais pour répondre, passez toujours par ManyChat : c'est comme ça que l'assistante sait que vous avez pris le relais.</p>
+      </div>
+
+      <div class="two">
+        <div>
+          <h3>Ce qu'on prépare ensemble</h3>
+          <ul class="checklist">
+            <li>Vos prestations, avec prix et durées</li>
+            <li>Vos horaires, votre adresse, l'accès et le stationnement</li>
+            <li>Moyens de paiement, acompte et politique d'annulation</li>
+            <li>Les questions qu'on vous pose le plus souvent</li>
+            <li>Ce que vous ne proposez pas, pour qu'elle puisse le dire sans vous déranger</li>
+            <li>Ce que vous refusez, et comment vous le dites</li>
+            <li>Votre ton : vouvoiement ou tutoiement, vos expressions</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Le déroulé</h3>
+          <ol class="timeline">
+            <li><div><b>Votre fiche, en 30 minutes</b><span>Je vous pose les questions et je remplis pour vous.</span></div></li>
+            <li><div><b>Configuration et essais</b><span>Je teste de mon côté avec de vraies situations.</span></div></li>
+            <li><div><b>Période de validation</b><span>Les premiers jours, vous relisez les réponses et corrigez ce qui ne vous ressemble pas.</span></div></li>
+            <li><div><b>Passage en automatique</b><span>Quand vous êtes à l'aise, et on ajuste au fil de vos retours.</span></div></li>
+          </ol>
+        </div>
+      </div>
+      <p class="prereq"><b>À prévoir de votre côté :</b> un compte Instagram professionnel relié à une Page Facebook (gratuit, deux minutes si ce n'est pas déjà fait), et un abonnement ManyChat Pro à votre nom — l'outil officiel qui relie l'assistante à Instagram.</p>
+    </div>
+  </section>
+
+  <section class="band" id="couts">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">Ce que ça coûte à faire tourner</div>
+        <h2>Un message traverse quatre étapes. Trois sont payantes.</h2>
+        <p>Voici le trajet d'un message et le prix de chaque étape. C'est ce qui explique l'abonnement mensuel.</p>
+      </div>
+      <ol class="cost-flow">
+        <li class="cost-node">
+          <div class="cost-name">Instagram</div>
+          <p>Votre cliente vous écrit</p>
+          <span class="price free">Gratuit</span>
+        </li>
+        <li class="cost-node">
+          <div class="cost-name">ManyChat</div>
+          <p>Reçoit le message et vous alerte si besoin</p>
+          <span class="price">≈ 29 à 39 $ / mois</span>
+          <span class="who">Abonnement à votre nom</span>
+        </li>
+        <li class="cost-node">
+          <div class="cost-name">Le serveur</div>
+          <p>Fait tourner votre assistante, jour et nuit</p>
+          <span class="price">5,39 € / mois</span>
+          <span class="who">Compris dans l'abonnement</span>
+        </li>
+        <li class="cost-node">
+          <div class="cost-name">Claude, l'IA</div>
+          <p>Lit votre fiche, réfléchit, rédige la réponse</p>
+          <span class="price">≈ 2 centimes / message</span>
+          <span class="who">Compris dans l'abonnement</span>
+        </li>
+      </ol>
+      <div class="cost-return">↩ La réponse refait le chemin inverse jusqu'à Instagram, en quelques secondes.</div>
+      <div class="cost-total">
+        <div><b>≈ 30 à 45 €</b> par mois d'outils au total, pour environ 300 messages.</div>
+        <small>ManyChat et l'IA facturent en dollars : montants convertis et arrondis. L'IA se paie à l'usage — plus de messages, un peu plus de coût.</small>
+      </div>
+      <div class="cost-option">
+        <div class="eyebrow">Option vidéo avec avatar · non incluse</div>
+        <div class="cost-option-grid">
+          <div><div class="cost-name">Abonnement HeyGen</div><span class="price muted">29 à 49 $ / mois</span></div>
+          <div><div class="cost-name">Chaque vidéo générée</div><span class="price muted">≈ 1 à 4 $ la minute</span></div>
+        </div>
+        <p>La vidéo est facturée à la seconde, et le prix monte avec la qualité du rendu. Avec plusieurs reels par semaine, la facture grimpe vite : c'est pour ça que j'étudie encore la question avant de vous la proposer.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="band alt" id="investissement">
+    <div class="wrap">
+      <div class="section-head">
+        <div class="eyebrow">Investissement</div>
+        <h2>Une mise en place, puis un abonnement qui couvre tout.</h2>
+        <p>Les montants sont présentés et ajustés avec vous lors de notre rendez-vous.</p>
+      </div>
+      <div class="invest">
+        <div class="invest-card">
+          <div class="when">Une seule fois</div>
+          <h3>Mise en place</h3>
+          <ul>
+            <li>Rédaction de votre fiche avec vous</li>
+            <li>Configuration complète et branchement à Instagram</li>
+            <li>Essais et accompagnement au démarrage</li>
+          </ul>
+        </div>
+        <div class="invest-card">
+          <div class="when">Chaque mois</div>
+          <h3>Abonnement</h3>
+          <ul>
+            <li>Hébergement et intelligence artificielle</li>
+            <li>Surveillance : alerte immédiate si quelque chose échoue, et un rapport chaque soir</li>
+            <li>Mises à jour de vos tarifs et de vos réponses</li>
+            <li>Support et améliorations</li>
+          </ul>
+        </div>
+      </div>
+      <p class="invest-note">Un repère utile : une heure par semaine passée à répondre aux mêmes messages, c'est plus de quatre heures par mois. Et une seule cliente gagnée grâce à une réponse rapide couvre souvent le mois.</p>
+
+      <div class="later">
+        <h3>Et demain, si vous le souhaitez</h3>
+        <div class="later-row">
+          <div><b>De vrais créneaux proposés</b><span>Branchement sur votre agenda : l'assistante propose vos disponibilités réelles.</span></div>
+          <div><b>Vos commentaires pris en charge</b><span>Quelqu'un commente un post, l'assistante lui écrit en privé et répond à sa question.</span></div>
+          <div><b>Des clientes qui reviennent</b><span>Un petit message de votre part aux clientes qui ne sont pas venues depuis longtemps.</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band closing">
+    <div class="wrap">
+      <div class="eyebrow">Prochaine étape</div>
+      <h2>Trente minutes ensemble pour remplir votre fiche, <em>et votre assistante est en route.</em></h2>
+      <p>Vous voyez les réponses avant qu'elles partent, vous validez, et vous décidez quand passer en automatique.</p>
+    </div>
+  </section>
+</main>
+
+<script>
+  (function () {
+    const tabs = Array.from(document.querySelectorAll('[role="tab"]'));
+    const takeaway = document.getElementById("takeaway");
+
+    function selectTab(tab) {
+      tabs.forEach(function (t) {
+        const on = t === tab;
+        t.setAttribute("aria-selected", on ? "true" : "false");
+        t.tabIndex = on ? 0 : -1;
+        const panel = document.getElementById(t.getAttribute("aria-controls"));
+        panel.hidden = !on;
+        panel.classList.remove("play");
+        if (on) {
+          void panel.offsetWidth;
+          panel.classList.add("play");
+          takeaway.textContent = panel.dataset.takeaway;
+        }
+      });
+    }
+
+    tabs.forEach(function (tab, i) {
+      tab.addEventListener("click", function () { selectTab(tab); });
+      tab.addEventListener("keydown", function (e) {
+        let next = null;
+        if (e.key === "ArrowDown" || e.key === "ArrowRight") next = tabs[(i + 1) % tabs.length];
+        if (e.key === "ArrowUp" || e.key === "ArrowLeft") next = tabs[(i - 1 + tabs.length) % tabs.length];
+        if (next) { e.preventDefault(); next.focus(); selectTab(next); }
+      });
+    });
+  })();
+</script>

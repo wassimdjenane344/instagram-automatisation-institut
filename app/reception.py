@@ -7,6 +7,10 @@ prévisible, quelle que soit la façon dont ManyChat l'a rempli.
 
 from dataclasses import dataclass
 
+# Remplace le texte quand la cliente envoie une photo, un message vocal ou un fichier :
+# le bot ne peut pas les lire, et la consigne du prompt lui dit quoi faire.
+MENTION_PIECE_JOINTE = "[photo, message vocal ou fichier envoyé]"
+
 
 @dataclass
 class MessageEntrant:
@@ -24,6 +28,11 @@ def recevoir_message_manychat(corps: dict) -> MessageEntrant:
     plutôt que de planter.
     """
     texte = (corps.get("message") or "").strip()
+    # Photo, vocal ou fichier : ManyChat transmet un texte vide ou un simple lien.
+    # À confirmer sur le compte de test, d'où cette détection volontairement large.
+    if not texte or (texte.startswith("http") and " " not in texte):
+        texte = MENTION_PIECE_JOINTE
+
     prenom = (corps.get("prenom") or "").strip()
     id_abonne = str(corps.get("id_abonne") or "").strip()
     # Par défaut on considère un DM ; ManyChat envoie "commentaire" pour les posts/reels.

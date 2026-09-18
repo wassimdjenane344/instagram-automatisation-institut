@@ -29,12 +29,28 @@ services:
     volumes:
       - "/var/run/docker.sock:/var/run/docker.sock:ro"
       - "letsencrypt:/letsencrypt"
+    # Logs limités à 3 fichiers de 10 Mo : sans ça, ils saturent le disque à terme.
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
 
   bot:
     build: .
     restart: unless-stopped
+    # Un seul réplica, jamais plus (voir le Dockerfile).
     env_file:
       - .env
+    # Base SQLite (mémoire des conversations, verrous, compteurs) : dans un volume,
+    # sinon elle serait effacée à chaque reconstruction de l'image.
+    volumes:
+      - "donnees:/app/donnees"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     labels:
       - "traefik.enable=true"
       - "traefik.http.routers.bot.rule=Host(`${DOMAIN}`)"
@@ -44,3 +60,4 @@ services:
 
 volumes:
   letsencrypt:
+  donnees:

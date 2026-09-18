@@ -13,6 +13,48 @@ l'architecture retenue, et une roadmap de développement. **Lis-le avant de comm
 
 ---
 
+## Suivi de projet — à faire systématiquement, sans qu'on te le demande
+
+`SUIVI_PROJET.md` est le journal de bord du projet : l'état réel au jour le jour,
+les décisions prises avec leur raison, ce qui reste à trancher, et les contraintes
+techniques déjà vérifiées. Ce fichier-ci (`CLAUDE.md`) décrit la vision et change
+rarement ; `SUIVI_PROJET.md` décrit la réalité et change tout le temps.
+
+**Au début de chaque séance :** lis `SUIVI_PROJET.md` avant toute autre chose.
+Il t'évite de reposer des questions déjà tranchées et de re-chercher des
+contraintes déjà vérifiées. En cas de contradiction entre ce fichier et l'état
+réel du code, c'est le code qui fait foi — et il faut alors corriger le suivi.
+
+**Pendant la séance, mets-le à jour au fil de l'eau :**
+
+- Une décision est prise → la déplacer de « À décider » vers « Décisions prises »,
+  avec **la date du jour et la raison**. La raison compte autant que la décision :
+  dans trois mois elle permet de juger si le choix tient toujours.
+- **Tout changement concret** — code écrit ou modifié, fichier créé ou supprimé,
+  configuration ou dépendance changée, déploiement effectué → le refléter
+  **immédiatement** dans le suivi : statut mis à jour dans « Chantier en cours »,
+  et la ligne correspondante dans le Journal du jour. **Ne jamais terminer un
+  changement sans que le suivi le reflète** — c'est ce qui garantit qu'en
+  rouvrant le projet dans deux mois, le fichier dit la vérité.
+- Une contrainte technique est vérifiée (limite d'une API, comportement d'un
+  outil tiers) → l'ajouter aux « Contraintes techniques établies », pour ne
+  jamais avoir à la re-chercher.
+- Une ligne n'est plus pertinente → **la supprimer**. Le fichier doit rester court
+  et lisible d'un coup d'œil, pas s'empiler indéfiniment.
+
+**Quand la séance se termine** — dès que Wassim dit qu'il s'arrête, que la séance
+est finie, ou l'équivalent :
+
+1. Écrire l'entrée du jour dans le « Journal » : ce qui a avancé, ce qui a été
+   découvert, les points de vigilance.
+2. Mettre à jour « État actuel » si la situation a changé.
+3. Réécrire la liste « Prochaine séance — à faire ».
+
+**Toujours des dates absolues** (`2026-09-11`), jamais « hier » ou « la semaine
+dernière » — le fichier doit rester lisible dans six mois.
+
+---
+
 ## Le concept en une phrase
 
 Une cliente écrit en DM ou commente un post → ManyChat capte le message (c'est

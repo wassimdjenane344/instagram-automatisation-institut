@@ -15,11 +15,13 @@
       "dimanche": "fermé"
     },
     "acces": "À COMPLÉTER — parking, transports, étage, code d'entrée…",
-    "moyens_paiement": ["CB", "espèces"],
+    "moyens_paiement": [
+      "CB",
+      "espèces"
+    ],
     "politique_annulation": "À COMPLÉTER — ex: annulation possible jusqu'à 24h avant",
     "acompte": "À COMPLÉTER — demandes-tu un acompte à la réservation ? (oui/non + montant)"
   },
-
   "prestations": [
     {
       "categorie": "Épilation",
@@ -36,7 +38,7 @@
       "description": "EXEMPLE — à remplacer."
     }
   ],
-
+  "prestations_liste_complete": false,
   "faq": [
     {
       "question": "Faut-il prendre rendez-vous ou acceptez-vous les walk-in ?",
@@ -47,7 +49,6 @@
       "reponse": "À COMPLÉTER"
     }
   ],
-
   "ton_de_voix": {
     "vouvoiement_ou_tutoiement": "vouvoiement",
     "style": "chaleureux et professionnel",
@@ -59,20 +60,30 @@
       "ne jamais donner de conseil médical"
     ]
   },
-
   "refus": [
     {
       "sujet": "EXEMPLE — négociation de prix / remise",
-      "reponse": "EXEMPLE — 'Mes tarifs sont fixes, je ne fais pas de remise personnalisée, désolée !'"
+      "reponse": "EXEMPLE — 'Les tarifs de l'institut sont fixes, sans remise personnalisée.' (formuler au nom de l'institut, pas de l'esthéticienne)"
     }
   ],
-
   "regles_escalade": {
     "mots_cles_vers_humain": [
-      "remboursement", "rembourser", "allergie", "allergique", "réaction",
-      "brûlure", "brûlé", "avocat", "plainte", "insatisfaite", "litige",
+      "remboursement",
+      "rembourser",
+      "allergie",
+      "allergique",
+      "réaction",
+      "brûlure",
+      "brûlé",
+      "avocat",
+      "plainte",
+      "insatisfaite",
+      "litige",
       "problème après"
     ],
-    "message_escalade": "Je regarde ça de plus près et je reviens vers vous très vite 💛"
+    "message_escalade": "Je transmets tout de suite votre message à {estheticienne}, elle revient vers vous très vite 💛"
+  },
+  "assistante_virtuelle": {
+    "presentation": "Bonjour ! Je suis l'assistante virtuelle de {institut} 💛"
   }
 }

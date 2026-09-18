@@ -15,11 +15,14 @@
       "dimanche": "fermé"
     },
     "acces": "Parking gratuit rue des Lilas, arrêt de tram T4 'Lilas' à 2 min. Institut au 1er étage, code portail 4512.",
-    "moyens_paiement": ["CB", "espèces", "chèque"],
+    "moyens_paiement": [
+      "CB",
+      "espèces",
+      "chèque"
+    ],
     "politique_annulation": "Annulation gratuite jusqu'à 24h avant le rendez-vous. Passé ce délai, l'acompte est conservé.",
     "acompte": "Oui, un acompte de 15€ est demandé à la réservation pour les soins de plus de 45 min."
   },
-
   "prestations": [
     {
       "categorie": "Épilation",
@@ -64,7 +67,7 @@
       "description": "Limage, soin des cuticules et pose de vernis classique."
     }
   ],
-
+  "prestations_liste_complete": false,
   "faq": [
     {
       "question": "Faut-il prendre rendez-vous ou acceptez-vous sans rdv ?",
@@ -77,24 +80,30 @@
     {
       "question": "Vos produits sont-ils adaptés aux peaux sensibles ?",
       "reponse": "La plupart de nos soins conviennent aux peaux sensibles ; Julie adapte les produits selon votre peau en début de rendez-vous."
+    },
+    {
+      "question": "Faites-vous les extensions de cils ?",
+      "reponse": "Non, l'institut ne propose pas les extensions de cils — mais le rehaussement des sourcils, oui !"
+    },
+    {
+      "question": "Faites-vous le maquillage permanent ?",
+      "reponse": "Non, ce n'est pas une prestation de l'institut."
     }
   ],
-
   "refus": [
     {
       "sujet": "négociation de prix / remise personnalisée",
-      "reponse": "Mes tarifs sont fixes, je ne fais pas de remise personnalisée — mais je poste parfois des offres ponctuelles sur Instagram, garde l'œil ouvert !"
+      "reponse": "Les tarifs de l'institut sont fixes, sans remise personnalisée — mais des offres ponctuelles sont parfois publiées sur Instagram, gardez l'œil ouvert !"
     },
     {
       "sujet": "paiement en plusieurs fois",
-      "reponse": "Je ne propose pas de paiement échelonné pour le moment, désolée."
+      "reponse": "L'institut ne propose pas de paiement échelonné pour le moment, désolée."
     },
     {
       "sujet": "recevoir un animal de compagnie pendant le soin",
-      "reponse": "Pour des raisons d'hygiène, je ne peux pas accueillir d'animaux pendant les soins, désolée !"
+      "reponse": "Pour des raisons d'hygiène, les animaux ne peuvent pas être accueillis pendant les soins, désolée !"
     }
   ],
-
   "ton_de_voix": {
     "vouvoiement_ou_tutoiement": "vouvoiement",
     "style": "chaleureux et professionnel",
@@ -106,13 +115,24 @@
       "ne jamais donner de conseil médical"
     ]
   },
-
   "regles_escalade": {
     "mots_cles_vers_humain": [
-      "remboursement", "rembourser", "allergie", "allergique", "réaction",
-      "brûlure", "brûlé", "avocat", "plainte", "insatisfaite", "litige",
+      "remboursement",
+      "rembourser",
+      "allergie",
+      "allergique",
+      "réaction",
+      "brûlure",
+      "brûlé",
+      "avocat",
+      "plainte",
+      "insatisfaite",
+      "litige",
       "problème après"
     ],
-    "message_escalade": "Je regarde ça de plus près et je reviens vers vous très vite 💛"
+    "message_escalade": "Je transmets tout de suite votre message à {estheticienne}, elle revient vers vous très vite 💛"
+  },
+  "assistante_virtuelle": {
+    "presentation": "Bonjour ! Je suis l'assistante virtuelle de {institut} 💛"
   }
 }

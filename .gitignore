@@ -1,0 +1,14 @@
+# Secrets : ne JAMAIS versionner le .env (clés Claude, token ManyChat, webhook Discord).
+.env
+
+# Base SQLite locale : contient des conversations de clientes.
+donnees/
+
+# Environnement Python local : se recrée avec pip install -r requirements.txt.
+.venv/
+__pycache__/
+*.pyc
+
+*.log
+cloudflared.exe
+ngrok.exe

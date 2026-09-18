@@ -31,3 +31,20 @@ def charger_connaissances(chemin=None):
         with open(_CHEMIN_FICHIER, "r", encoding="utf-8") as fichier:
             _cache = json.load(fichier)
     return _cache
+
+
+def message_presentation(connaissances: dict) -> str:
+    """Phrase par laquelle l'assistante se présente au premier échange d'une conversation.
+
+    Obligatoire : depuis le 2 août 2026 (AI Act, article 50), une cliente doit savoir
+    qu'elle échange avec une IA. C'est un texte fixe, jamais rédigé par Claude, pour
+    qu'il ne puisse pas être oublié.
+    """
+    institut = connaissances.get("institut", {})
+    modele = connaissances.get("assistante_virtuelle", {}).get(
+        "presentation", "Bonjour ! Je suis l'assistante virtuelle de {institut}."
+    )
+    return (
+        modele.replace("{institut}", institut.get("nom", "l'institut"))
+        .replace("{estheticienne}", institut.get("estheticienne", "l'esthéticienne"))
+    )

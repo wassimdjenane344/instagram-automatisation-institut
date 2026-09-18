@@ -13,4 +13,7 @@ COPY . .
 
 EXPOSE 8000
 
+# UN SEUL processus : ne jamais ajouter --workers. Le regroupement des messages,
+# la mémoire et le verrou d'escalade vivent en RAM ; avec plusieurs processus, le
+# bot pourrait répondre deux fois à la même cliente sans aucune erreur visible.
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]

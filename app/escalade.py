@@ -32,11 +32,15 @@ def doit_escalader(texte: str, connaissances: dict) -> bool:
 
 
 def message_escalade(connaissances: dict) -> str:
-    """Le message à envoyer quand on transmet à l'esthéticienne."""
+    """Le message écrit à l'avance, envoyé quand on transmet à l'esthéticienne.
+
+    Utilisé sur les sujets sensibles (l'IA n'est jamais appelée) et en repli si
+    Claude est en panne.
+    """
     regles = connaissances.get("regles_escalade", {})
     modele = regles.get(
         "message_escalade",
-        "Je transmets votre message à l'esthéticienne, elle vous répondra au plus vite.",
+        "Je transmets tout de suite votre message à {estheticienne}, elle revient vers vous très vite.",
     )
     prenom_esthe = connaissances.get("institut", {}).get("estheticienne", "l'esthéticienne")
     return modele.replace("{estheticienne}", prenom_esthe)
