@@ -1,6 +1,6 @@
 # Deux services :
 # - traefik : reçoit tout le trafic web, gère le HTTPS automatiquement
-#   (certificat Let's Encrypt gratuit sur ton domaine DuckDNS).
+#   (certificat Let's Encrypt gratuit sur le domaine défini dans DOMAIN).
 # - bot     : notre backend Python (le cerveau qui appelle Claude).
 #
 # Traefik route uniquement les requêtes destinées à DOMAIN vers le service bot.

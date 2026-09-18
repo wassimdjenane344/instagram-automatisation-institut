@@ -8,26 +8,30 @@ trancher. À mettre à jour à chaque séance de travail.
 - `PRESENTATION_CLIENTE.md` = la matière pour le rendez-vous commercial
 - `presentation_cliente.html` = le support visuel montré à la cliente
 - `DEPLOIEMENT.md` = la procédure de déploiement, pas à pas
+- `FORMATION_MANYCHAT.md` = cours de référence sur ManyChat (triggers, steps, API, limites)
+- `TESTS_VALIDATION.md` = la liste de tests à rejouer après chaque déploiement
 
 ---
 
 ## État actuel — au 2026-09-18
 
-**La refonte asynchrone du bot DM est écrite, mais pas encore déployée ni testée
-sur un vrai ManyChat.** Elle a été validée par une simulation locale (26
-vérifications sur 26). Le serveur OVH fait toujours tourner l'**ancienne**
-version synchrone **tant que le `git pull` n'a pas été fait** : le code est
-poussé sur GitHub depuis le 2026-09-18 (commit `e1a6635`). Le lot contient aussi,
-depuis la fin du 2026-09-17 : transparence IA (présentation fixe au premier
-échange), prise en charge des photos et vocaux, persistance SQLite, résumé
-quotidien sur Discord.
+**La refonte asynchrone est déployée sur le serveur OVH depuis le 2026-09-18**
+(commit `b9c2bd1`), et vérifiée depuis l'extérieur : `GET /` renvoie
+`{"statut":"ok","en_attente":0}` sur https://automatisations-ia-w.fr, et le
+webhook appelé sans le secret est bien rejeté en 401. Le volume `donnees`
+(SQLite) a été créé au premier démarrage.
 
-**Trois choses bloquent une mise en production réelle :**
+✅ **La chaîne complète a tourné pour de vrai le 2026-09-18**, sur le compte de
+test : message Instagram → ManyChat → serveur → Claude → API ManyChat → réponse
+reçue sur Instagram. Sont également prouvées **en conditions réelles** la
+notification push ManyChat sur escalade (tag + règle « Tag is applied » +
+application mobile), et le **verrou** : le bot se tait bien après avoir escaladé.
 
-1. **Validation sur le compte de test.** Wassim a créé le 2026-09-17 un nouveau
-   compte ManyChat et un compte Instagram de test. Il reste à les configurer (plan
-   Pro/trial, token, tag, flows) et à déployer la nouvelle version pour un essai
-   de bout en bout.
+**Trois choses bloquent encore une mise en production réelle :**
+
+1. **Validation incomplète.** Restent à jouer sur le compte de test : les messages
+   fragmentés (fenêtre de 10 s), les photos et vocaux, et les alertes et le résumé
+   quotidien Discord — le webhook n'existe toujours pas.
 2. **La base de connaissances contient des données fictives.** Le fichier utilisé
    (`base_connaissances_test.json`, via `FICHIER_CONNAISSANCES`) décrit un institut
    inventé, « L'Écrin Beauté ». Les vraies infos de la cliente n'ont jamais été
@@ -37,7 +41,7 @@ quotidien sur Discord.
 
 ---
 
-## Chantier en cours — refonte asynchrone (écrite, à valider)
+## Chantier en cours — refonte asynchrone (déployée, validation en cours)
 
 Écrite le 2026-09-17. Objectif : régler les messages fragmentés (« Bonjour » puis
 la vraie question envoyés séparément), sortir du couperet des 10 s de ManyChat, et
@@ -45,13 +49,13 @@ protéger les conversations escaladées.
 
 | # | Élément | Statut |
 |---|---|---|
-| 1 | Envoi asynchrone via l'API ManyChat (`sendContent` + tag via `addTagByName`) | Écrit, simulé en local |
+| 1 | Envoi asynchrone via l'API ManyChat (`sendContent` + tag via `addTagByName`) | ✅ **Validé en conditions réelles** (2026-09-18) |
 | 2 | Regroupement des messages, fenêtre de 10 s | Écrit, simulé en local |
-| 3 | Compteur `en_attente` sur le `GET /` | Écrit, simulé en local |
+| 3 | Compteur `en_attente` sur le `GET /` | ✅ **Vérifié sur le serveur déployé** (2026-09-18) |
 | 4 | Alerte Discord : envoi raté, appel Claude en échec, message sans identifiant | Écrit, simulé en local |
 | 5 | Rotation des logs Docker (3 × 10 Mo) | Écrit |
 | 6 | Mémoire de conversation 10 → 40 messages | Écrit |
-| 7 | Verrou d'escalade : toute escalade, 24 h | Écrit, simulé en local |
+| 7 | Verrou d'escalade : toute escalade, 24 h | ✅ **Validé en conditions réelles** (2026-09-18) : le bot se tait après escalade |
 | 8 | Modèle Claude : Sonnet 5 par défaut | **Validé en local avec de vrais appels** (2026-09-17) |
 | 9 | Consigne rendez-vous : prestation + créneau avant d'escalader, jamais de question en escaladant | **Validé en local avec de vrais appels** (18/18) |
 | 10 | Mémoire des messages sans réponse du bot + consigne de reprise après verrou | **Validé** : simulation 29/29, vrai Claude 21/21 |
@@ -69,10 +73,9 @@ ManyChat manque.
 du tag, l'alerte Discord et le résumé du soir. C'est ce que le compte de test doit
 prouver — `scripts/verifier_manychat.py` est fait pour ça.
 
-**Reste à faire pour valider** : commiter et pousser (le serveur tourne encore
-l'ancienne version), configurer le compte ManyChat de test, créer le webhook
-Discord, mettre à jour le `.env` du serveur, déployer quand `en_attente` vaut 0,
-puis rejouer les scénarios sur le vrai Instagram de test.
+**Reste à faire pour valider** : créer le webhook Discord, faire naître un premier
+contact ManyChat, puis rejouer les scénarios sur le vrai Instagram de test. Le
+déploiement, lui, est fait (2026-09-18).
 
 ---
 
@@ -102,6 +105,7 @@ puis rejouer les scénarios sur le vrai Instagram de test.
 | 2026-09-17 | **Persistance SQLite** (mémoire, verrous, compteurs) dans le volume `donnees` | Annule la décision du 2026-09-11 (« pas de base de données ») : depuis que le verrou protège les conversations sensibles, un redémarrage qui l'efface laisse le bot reprendre la parole en pleine réclamation |
 | 2026-09-17 | **Résumé quotidien sur Discord à 21 h** (messages reçus, réponses, transmissions, échecs) + purge des conversations inactives de plus de 30 jours | Rend visible la panne silencieuse : « 0 message reçu » saute aux yeux, alors qu'une absence d'appel ne déclenche aucune erreur. La purge évite de garder des conversations indéfiniment |
 | 2026-09-18 | **Prestation absente de la fiche : réglage `prestations_liste_complete`** (false = le bot vérifie auprès de l'esthéticienne ; true = la liste fait foi et il répond non lui-même). La FAQ prime dans les deux cas | Constaté en test : le bot affirmait « nous ne proposons pas les extensions de cils » alors que rien dans la fiche ne le disait — une cliente renvoyée sans que personne ne le sache. Première tentative (liste `prestations_non_proposees`) abandonnée : impossible d'énumérer tout ce qu'un institut ne fait pas. Les cas récurrents vivent dans la FAQ, qui existait déjà |
+| 2026-09-18 | **Consignes de prompt : des principes, jamais des correspondances en dur** | Constaté en corrigeant l'escalade abusive : une première version listait les synonymes (« soin pour la peau » → « Soin du visage », « massage » → « Modelage »). Ça couvre les cas déjà rencontrés et rate le suivant. Remplacé par le principe (« une cliente décrit ce qu'elle veut avec ses mots, interprète avec bon sens »), validé 6/6 sur des formulations absentes du prompt — dont « un truc pour me détendre le dos » → Modelage, qui n'a aucun mot en commun. Règle générale : si on écrit une table de correspondances dans un prompt, c'est qu'on utilise l'IA comme un dictionnaire |
 | antérieur | Prise de rendez-vous réelle hors V1 | Le bot envoie un mot d'attente et escalade ; pas de connexion agenda |
 | antérieur | Escalade silencieuse par mots-clés | Sur les sujets sensibles, l'IA n'est jamais appelée |
 
@@ -136,7 +140,14 @@ Toutes vérifiées le 2026-09-11 sur la documentation officielle.
 - **Aucun trigger « l'admin a répondu ».** Impossible pour notre backend de
   savoir qu'elle a repris la main sur une conversation.
 - **Pause automatique = par conversation**, pas globale. Durée réglable dans
-  Settings → Inbox Behavior (30 min par défaut).
+  Settings → Inbox Behavior (30 min par défaut ; **portée à 24 h le 2026-09-18**
+  pour s'aligner sur `DUREE_VERROU_HEURES`).
+- ✅ **La pause se déclenche au moindre message écrit depuis ManyChat**, même un
+  « merci » (constaté le 2026-09-18). Pendant la pause, les messages de la cliente
+  ne déclenchent **plus rien du tout** : aucun appel n'arrive au serveur, donc
+  aucune trace dans nos logs — ça ressemble exactement à une panne. Reprise
+  manuelle et par conversation. **À expliquer à la cliente**, sinon elle croira à
+  un bug à chaque fois qu'elle aura répondu elle-même.
 - **Trigger commentaires** : le tout premier message est obligatoirement une
   *Private Reply* en texte statique — pas de Dynamic Block possible à cette
   étape. L'IA ne peut prendre le relais qu'au message suivant.
@@ -584,11 +595,8 @@ bloc à la prochaine séance — il ne reste que trois arbitrages à rendre en a
   - **Traefik ne présente que son certificat par défaut** (auto-signé, généré le
     27 juillet 2026), y compris avec le nom d'hôte OVH en SNI. Le nom d'hôte OVH
     ne résout pas non plus depuis l'extérieur : **ce n'est pas le `DOMAIN`**.
-  - **Le `DOMAIN` reste inconnu** : rien dans DuckDNS côté Wassim, rien dans le
-    dépôt. Source la plus rapide : l'URL de l'External Request dans ManyChat.
-  - ⚠️ **Piste pour la panne de 2 mois (0 run)** : si le sous-domaine DuckDNS a
-    disparu, ManyChat n'atteint plus rien et n'en signale rien. À confirmer dès
-    qu'on a le domaine.
+  - **Le `DOMAIN` était inconnu au moment du diagnostic** — élucidé en fin de
+    séance : vrai nom de domaine, configuré de longue date (voir plus bas).
 - ⚠️ **Fausse manœuvre évitée de justesse** : « Réinstaller mon VPS » d'OVH propose
   un champ « clé SSH publique » — mais formate tous les disques. Ne jamais passer
   par là pour ajouter une clé : `~/.ssh/authorized_keys` suffit.
@@ -649,34 +657,163 @@ bloc à la prochaine séance — il ne reste que trois arbitrages à rendre en a
   traiter en priorité — d'où le scénario ajouté, et l'intérêt de faire la démo
   sur ses vraies infos plutôt que sur L'Écrin Beauté.
 
+- **Domaine élucidé : ce n'est pas DuckDNS, c'est un vrai nom de domaine, déjà
+  configuré et déjà pointé sur l'IP du VPS.** Le DNS, Traefik et l'URL de
+  l'External Request ManyChat sont en place depuis l'installation d'origine : rien
+  à refaire côté domaine, il ne reste que le `git pull`. La piste « le sous-domaine
+  DuckDNS a disparu » pour expliquer la panne de 2 mois **est donc écartée** — la
+  cause du 0 run reste à trouver.
+- **`DEPLOIEMENT.md` corrigé sur ce point** : l'étape 0 ne demande plus de créer
+  l'enregistrement DNS, elle se limite à le vérifier (`nslookup`) et garde la
+  recette de l'enregistrement `A` pour le jour où il faudrait la refaire.
+  Ajoutés aussi : l'avertissement sur l'URL ManyChat si `DOMAIN` change un jour, la
+  vérification du certificat dans les logs Traefik, et deux lignes au tableau des
+  pannes (certificat auto-signé, enregistrement `CAA` bloquant). Mentions DuckDNS
+  retirées de `.env.example` et `docker-compose.yml`.
+
+- **Accès au serveur repris (KVM)**, après avoir perdu l'accès SSH en cours de
+  séance. Trois constats :
+  - **`fail2ban` bannit l'IP après 3 mots de passe ratés**, et le port 22 passe
+    alors en *timeout* — ce qui ressemble à s'y méprendre à un serveur tombé. Pour
+    faire la différence sans accès : le web répond toujours (`curl` sur l'IP → 404
+    de Traefik). Déblocage depuis la console KVM (qui ne passe pas par le port 22) :
+    `sudo fail2ban-client set sshd unbanip <ip>`. **Bien vérifier son IP publique
+    du moment** (api.ipify.org) : celle de l'installation avait changé.
+  - **Le serveur encaisse 54 162 tentatives SSH ratées et 2 770 IP bannies** :
+    fond sonore normal d'un VPS exposé, mais ça rend l'authentification par mot de
+    passe intenable. Clé SSH `~/.ssh/ovh_bot_instagram` déjà générée côté PC,
+    **jamais installée sur le serveur** — à poser dans `authorized_keys`, puis
+    couper l'authentification par mot de passe.
+  - **`apt` est cassé sur le serveur** : `E:Syntax error /etc/apt/apt.conf.d/51unattended-upgrades:2`.
+    Conséquence : **plus aucune mise à jour de sécurité automatique** (91 en
+    attente dont 80 de sécurité). Sans effet sur Docker et Git, donc sans effet sur
+    le déploiement — mais à réparer juste après.
+- **Dernière connexion au serveur avant aujourd'hui : 2026-07-26.** Personne n'y a
+  touché pendant les deux mois de panne, ce qui écarte une fausse manœuvre humaine
+  comme cause du 0 run.
+- **`DEPLOIEMENT.md` corrigé sur l'accès SSH** : l'utilisateur est `ubuntu`, le
+  mot de passe ne s'affiche pas à la frappe, la console KVM est la porte de secours
+  quand le port 22 est banni, le bannissement `fail2ban` est expliqué avec son test
+  de diagnostic, la pose de la clé publique est documentée — et la mention
+  « Réinitialiser le mot de passe root », **qui n'existe pas pour un VPS** (option
+  réservée aux serveurs dédiés), a été remplacée par le vrai recours : le mode
+  rescue. Piège du clavier QWERTY de la console noVNC signalé également.
+
+- **DÉPLOIEMENT FAIT (2026-09-18).** Le serveur OVH tourne enfin la refonte
+  asynchrone (`b9c2bd1`). Vérifié depuis l'extérieur : `{"statut":"ok","en_attente":0}`
+  en HTTP 200, webhook sans secret rejeté en 401, volume `donnees` créé au premier
+  démarrage. Ce qui a été trouvé en chemin :
+  - **Le domaine est `automatisations-ia-w.fr`** (un vrai domaine, pas DuckDNS),
+    déclaré dans le `.env` du serveur. DNS → `164.132.196.216`, certificat valide.
+  - ⚠️ **Le dossier du serveur (`~/bot-institut`) n'était pas un dépôt git** : le
+    code y avait été déposé à la main en juillet. `git pull` ne pouvait pas
+    fonctionner. Converti en vrai clone sur place (`git init` + `remote add` +
+    `fetch` + `reset --hard origin/main`), après sauvegarde du dossier. `.env` et
+    `donnees/` étant dans le `.gitignore`, ils ont survécu intacts.
+  - **Le dépôt est privé** : le serveur y accède par une **clé de déploiement
+    GitHub en lecture seule** (`~/.ssh/github_deploy`, déclarée dans
+    `~/.ssh/config`). Préférée à un token, qui périme et casse le déploiement en
+    silence des mois plus tard. Les prochains déploiements sont de simples
+    `git pull`.
+  - **Trois valeurs du `.env` serveur dataient de juillet** : `TOKEN_MANYCHAT`
+    **vide** (le bot aurait démarré sans erreur et n'aurait jamais répondu),
+    `MODELE_CLAUDE` sur `claude-haiku-4-5`, et un `SECRET_WEBHOOK` différent de
+    celui du `.env` local (donc du flow ManyChat) — le serveur aurait tout rejeté
+    en 401. Les six variables absentes ont, elles, des valeurs par défaut correctes
+    dans le code : rien à ajouter.
+  - **Astuce de vérification sans exposer les secrets** : comparer les empreintes
+    (`grep '^VAR=' .env | sed 's/^[^=]*=//' | tr -d ' 
+
+' | sha256sum | cut -c1-16`)
+    des deux côtés.
+- **Cause de la panne de 2 mois : ce n'est pas le serveur.** Serveur, domaine, DNS,
+  Traefik et HTTPS ont fonctionné sans interruption (conteneurs debout depuis 7
+  semaines, domaine joignable). La panne est donc **côté ManyChat** — essai Pro
+  expiré, flow désactivé ou Instagram déconnecté. ⚠️ **Le nouveau compte ManyChat
+  est lui aussi en trial** : la même extinction silencieuse se reproduira à son
+  échéance si rien n'est prévu.
+
+- ✅ **PREMIER VRAI ÉCHANGE DE BOUT EN BOUT (2026-09-18, fin de séance).** Depuis
+  le compte Instagram de test : le bot a répondu, la **notification push ManyChat**
+  est bien arrivée sur l'escalade, et le **verrou a fonctionné** (le bot s'est tu
+  après avoir transmis). Ce qui était « écrit et simulé » depuis le 17/09 est
+  maintenant prouvé sur de vrais services.
+- **Flow ManyChat reconstruit.** Le flow « Instagram Default Reply » ne contenait
+  que le texte par défaut de ManyChat (`{{instagram_account_name}} typically
+  replies in 1 day`) : **l'External Request n'y avait jamais été ajoutée**, le
+  serveur n'était donc jamais appelé. Remplacé par un unique step *Actions →
+  External Request*, sans mapping et sans rien après.
+- **Règle d'escalade en place et vérifiée** : trigger « Tag applied » sur
+  `a_traiter_humain` → *Mark as Open* → *Notify Assignees* → *Remove Tag*.
+  `Send to: Whole team` plutôt que l'assigné, pour qu'une conversation
+  « Unassigned » ne fasse perdre la notification à personne.
+- ✅ **Découverte utile sur les notifications** : dans *Notify Assignees*, le canal
+  **Email pilote aussi les push mobiles** de l'application ManyChat. C'est le canal
+  à privilégier pour l'esthéticienne — un mail ou un Messenger qu'elle n'ouvre
+  jamais rendrait l'escalade inutile.
+- **`FORMATION_MANYCHAT.md` créé** : cours de référence en 10 chapitres (modèle
+  mental, triggers Instagram, les six types de steps, External Request en détail,
+  variables, tags et reprise humaine, API, règles Meta, plans, et ce que ça change
+  pour notre projet). Chaque affirmation porte son niveau de fiabilité (vérifié par
+  nous / documenté / à confirmer). ⚠️ `help.manychat.com` bloque la lecture
+  automatisée (403) : le fond vient des résumés indexés de ces pages, donc un
+  libellé d'interface peut différer.
+- **Trois questions d'architecture tranchées par la recherche** (détail au §10 de
+  la formation) : l'**AI Step** de ManyChat ne peut pas remplacer notre backend (ne
+  tient pas le contexte, pas de base de connaissances à nous, pas d'escalade) ; le
+  **Smart Delay** ne peut pas remplacer notre fenêtre de 10 s (chaque message
+  entrant démarre sa propre exécution du flow, donc deux appels au lieu d'un — le
+  regroupement n'est possible que chez nous) ; les **Ice Breakers** sont la piste
+  la plus intéressante pour une V2 (orienter la cliente vers les cas qu'on traite
+  bien, sans aucun appel Claude).
+- **`TESTS_VALIDATION.md` créé** : 9 sections (santé du serveur, chaîne de base,
+  regroupement, escalade et verrou, transparence, photos et vocaux, garde-fous,
+  supervision, persistance), chacune avec ce qu'on doit voir et ce que ça signifie
+  quand ça rate. ⚠️ Astuce qui rend la série jouable : **baisser
+  `DUREE_VERROU_HEURES` à 0.05** le temps des tests, sinon chaque escalade rend une
+  conversation muette 24 h et on ne peut jouer qu'un seul test d'escalade par jour.
+- **Pause des automatisations ManyChat portée de 35 min à 24 h** (*Settings → Inbox
+  Behavior*), pour l'aligner sur `DUREE_VERROU_HEURES`. Raison : à 35 minutes, le
+  bot reprend la parole une demi-heure après que l'esthéticienne a répondu, **sans
+  avoir vu ce qu'elle a écrit** — il ne voit jamais ses messages à elle. Il peut
+  donc la contredire.
+- ⚠️ **Défaut trouvé en test réel : escalade sur une simple question de tarif.**
+  « Combien sont les soins pour la peau svp » → le bot a transmis à Julie au lieu
+  de donner les deux prix, **pourtant présents dans la fiche**. Cause : la règle du
+  18/09 sur les prestations absentes s'appliquait trop littéralement — « soins pour
+  la peau » ne figure pas mot pour mot dans la liste, dont les intitulés sont
+  « Soin hydratant éclat » et « Soin anti-âge premium ». Gravité : la cliente
+  n'obtient pas sa réponse **et** le verrou de 24 h l'empêche d'en reparler, pour
+  une question banale.
+  - Diagnostic : aucune ligne `[alerte]` dans les logs, donc Claude n'avait pas
+    échoué — c'était bien un choix de sa part, pas une panne. ⚠️ **Le message de
+    repli (Claude en panne) et le message d'escalade légitime sont identiques** :
+    impossible de les distinguer depuis la conversation. Argument de plus pour le
+    webhook Discord.
+  - Correction dans `generation_ia.py` : consigne d'interpréter la demande avant de
+    conclure à une absence. **Validée 6/6 avec de vrais appels Claude.**
+- ⚠️ **Fuseau horaire ManyChat toujours en `Asia/Tokyo`** — vérifié par script en
+  fin de séance. Purement cosmétique (heures de l'Inbox décalées de 8 h), mais
+  pénible au débogage.
+
 ### Prochaine séance — à faire
 
-1. **Déployer** : `git pull` + `docker compose build` + `up -d` sur le serveur
-   (vérifier `en_attente` = 0 avant), puis garder `docker compose logs -f` ouvert
-2. **Renseigner `TOKEN_MANYCHAT` et `SECRET_WEBHOOK`** dans le `.env` du serveur
-   (mêmes valeurs que le `.env` local, déjà rempli)
-3. **Créer le premier contact** : écrire au compte Instagram de test depuis un
-   autre compte Instagram **qui le suit** (sinon le message part dans les Demandes
-   et ne déclenche rien). Puis récupérer son identifiant avec
-   `python -m scripts.verifier_manychat --chercher "<son nom>"`, et prouver la
-   chaîne complète avec `python -m scripts.verifier_manychat <id> --envoyer`
-4. **Finir la configuration du compte ManyChat de test** : compte Instagram de test en mode
-   professionnel relié à une Page Facebook, plan Pro (trial), token API, créer le
-   tag `a_traiter_humain`, flow Default Reply avec l'External Request, règle
-   « Tag is applied » (Notify Assignees → Mark Open → Remove Tag), pause des
-   automatisations dans Inbox Behavior
-3. **Créer le webhook Discord** et le mettre dans `WEBHOOK_DISCORD`
-4. **Mettre à jour le `.env` du serveur** : `MODELE_CLAUDE`, `TOKEN_MANYCHAT`,
-   `WEBHOOK_DISCORD`, `CHEMIN_BASE_DONNEES` (+ les délais, `HEURE_RESUME` et
-   `DUREE_CONSERVATION_JOURS` si on veut changer les valeurs par défaut)
-5. **Déployer** (vérifier `en_attente` = 0 avant) et rejouer les scénarios depuis un
-   3ᵉ compte Instagram **abonné au compte de test** (sinon le message part dans les
-   Demandes et rien ne se déclenche) : question simple, messages fragmentés,
-   rendez-vous, mot-clé sensible, message pendant le verrou
-6. **Figer les versions dans `requirements.txt`** une fois le déploiement réussi
-7. Collecter les vraies infos de la cliente pour la base de connaissances
-8. Construire la période de validation (shadow mode) promise dans la présentation
-9. Tester les tentatives de manipulation du prompt, et ce que ManyChat envoie
-   vraiment pour une photo ou un message vocal
-10. Faire relire la phrase de présentation de l'assistante par un professionnel
-   du droit
+1. **Finir la validation sur le compte de test** : messages fragmentés (deux
+   messages à 2 s d'intervalle → **une seule** réponse), photo et message vocal
+   (vérifier ce que ManyChat envoie vraiment dans `last_input_text`)
+2. **Créer le webhook Discord** et le mettre dans `WEBHOOK_DISCORD` : sans lui,
+   tout échec est silencieux, et le résumé du soir n'a encore jamais tourné
+3. **Passer le compte ManyChat en `Europe/Paris`** (actuellement `Asia/Tokyo`)
+4. **Sécuriser l'accès SSH** : poser `~/.ssh/ovh_bot_instagram.pub` dans
+   `authorized_keys`, puis couper l'authentification par mot de passe (54 162
+   tentatives ratées enregistrées sur le serveur)
+5. **Réparer `apt`** : `/etc/apt/apt.conf.d/51unattended-upgrades` a une erreur de
+   syntaxe, plus aucune mise à jour de sécurité ne passe (91 en attente)
+6. **Prévoir l'échéance du trial ManyChat Pro** avant qu'elle ne reproduise la
+   panne de deux mois
+7. **Figer les versions dans `requirements.txt`**
+8. Collecter les vraies infos de la cliente pour la base de connaissances
+9. Construire la période de validation (shadow mode) promise dans la présentation
+10. Tester les tentatives de manipulation du prompt
+11. Faire relire la phrase de présentation de l'assistante par un professionnel du
+   droit

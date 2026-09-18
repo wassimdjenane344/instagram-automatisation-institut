@@ -14,10 +14,30 @@ flow ManyChat) cassent tout si on les saute.
 |---|---|
 | L'adresse IPv4 du VPS | Espace client OVH → Bare Metal Cloud → VPS → ton serveur → onglet Accueil |
 | L'utilisateur SSH | Même page, selon la distribution : `debian`, `ubuntu`, ou `root` |
-| Ton domaine | Sur le serveur : `grep ^DOMAIN= .env` dans le dossier du projet. Sinon sur [duckdns.org](https://www.duckdns.org), connecté avec le compte utilisé à l'époque : tes sous-domaines y sont listés avec l'IP vers laquelle ils pointent (elle doit correspondre à celle du VPS) |
+| Ton domaine | Celui que tu as acheté. C'est l'étape 0 qui le fait pointer vers le VPS. Pour retrouver celui qui était configuré avant, sur le serveur : `grep ^DOMAIN= .env` |
 | La clé API Claude | console.anthropic.com → API keys |
 | Le token ManyChat | ManyChat → Settings → API |
 | Le secret du webhook | Une longue chaîne au hasard, que tu choisis. La même des deux côtés |
+
+---
+
+## Étape 0 — Le domaine (déjà en place, juste à vérifier)
+
+Le domaine est un vrai nom de domaine, déjà pointé sur l'IP du VPS par un
+enregistrement DNS de type `A`. Rien à refaire ici. Une vérification suffit :
+
+```powershell
+nslookup automatisations-ia-w.fr
+```
+
+Tu dois voir l'IPv4 du VPS.
+
+**S'il fallait un jour le refaire** (nouveau domaine, changement de serveur) :
+espace client OVH → Web Cloud → Noms de domaine → onglet **Zone DNS** →
+*Ajouter une entrée*, type `A`, cible = l'IPv4 du VPS. Un `A`, pas un `CNAME` :
+on pointe une IP. Et dans ce cas, attendre que `nslookup` renvoie la bonne IP
+**avant** de redémarrer Traefik : Let's Encrypt bloque après 5 échecs par heure
+et par domaine.
 
 ---
 
@@ -27,27 +47,70 @@ flow ManyChat) cassent tout si on les saute.
 ssh <utilisateur>@<ip-du-vps>
 ```
 
-**Si ça ne passe pas** : l'espace client OVH propose une **Console KVM** (bouton
-« ... » à côté du VPS). Elle ouvre un terminal dans le navigateur, sans SSH. Et si
-tu as perdu le mot de passe : même menu → *Réinitialiser le mot de passe root*.
+L'utilisateur est `ubuntu` (image Ubuntu OVH). Le mot de passe ne s'affiche pas
+pendant la frappe, pas même des étoiles : c'est normal, tape en aveugle.
+
+**Si ça ne passe pas**, espace client OVH → Bare Metal Cloud → Serveurs Privés
+Virtuels → ton VPS → bouton « ... » à côté du nom → **KVM** : un terminal dans le
+navigateur, qui ne passe pas par le port 22 (donc il marche même quand SSH est
+bloqué). Il demande les mêmes identifiants.
+
+⚠️ **La console KVM est en clavier QWERTY.** Un mot de passe tapé en AZERTY y
+devient faux sans qu'on le voie. Pour vérifier : taper le mot de passe au prompt
+`login:`, où le texte s'affiche. Le panneau latéral de noVNC permet aussi de
+coller du texte (icône presse-papier) — indispensable pour un token de 40
+caractères.
+
+⚠️ **Après 3 mots de passe ratés, SSH ferme la connexion et l'IP est bannie
+quelques minutes** : le port 22 ne répond alors plus du tout (timeout), ce qui
+ressemble à un serveur tombé. Pour faire la différence, vérifier que le web
+répond toujours :
+
+```powershell
+curl.exe -s -o NUL -w "%{http_code}" -k https://164.132.196.216/
+```
+
+`404` = le serveur va bien, c'est bien un bannissement SSH. Attendre 10-15 min.
+
+⚠️ **Il n'y a pas de « réinitialiser le mot de passe root » pour un VPS** dans
+l'espace client (contrairement aux serveurs dédiés). Le mot de passe temporaire
+arrivait par lien sécurisé dans l'e-mail de livraison, et OVH oblige à le changer
+à la première connexion — celui qui est en vigueur est donc celui choisi à
+l'installation. S'il est perdu, la seule voie est le **mode rescue** (redémarrage
+sur un système de secours, montage du disque, `chroot`, `passwd`).
+
+**Pour ne plus jamais dépendre du mot de passe**, une fois connecté, installer la
+clé publique déjà générée sur le PC (`~/.ssh/ovh_bot_instagram.pub`) :
+
+```bash
+mkdir -p ~/.ssh && nano ~/.ssh/authorized_keys   # y coller le contenu du .pub
+chmod 700 ~/.ssh && chmod 600 ~/.ssh/authorized_keys
+```
+
+Ensuite, depuis le PC : `ssh -i ~/.ssh/ovh_bot_instagram ubuntu@164.132.196.216`.
+⚠️ **Ne jamais passer par « Réinstaller mon VPS »** pour ajouter une clé : ça
+formate tous les disques.
 
 ---
 
 ## Étape 2 — Trouver le dossier du projet
 
 ```bash
-cd ~/instagram-automatisation-institut || find / -name docker-compose.yml -not -path "*/.venv/*" 2>/dev/null
+cd ~/bot-institut || find / -name docker-compose.yml -not -path "*/.venv/*" 2>/dev/null
 ```
 
 Tu dois arriver dans un dossier qui contient `docker-compose.yml`, `Dockerfile` et
 `app/`. Vérifie avec `ls`.
+
+⚠️ Sur le serveur le dossier s'appelle **`bot-institut`**, pas comme le dépôt
+GitHub (`instagram-automatisation-institut`).
 
 ---
 
 ## Étape 3 — Vérifier que personne n'attend une réponse
 
 ```bash
-curl -s https://<ton-domaine>/
+curl -s https://automatisations-ia-w.fr/
 ```
 
 Tu dois voir quelque chose comme `{"statut":"ok","en_attente":0}`.
@@ -74,7 +137,7 @@ Le fichier doit contenir **toutes** ces lignes :
 
 | Variable | Valeur | À quoi ça sert |
 |---|---|---|
-| `DOMAIN` | ton sous-domaine | Traefik route ce domaine vers le bot |
+| `DOMAIN` | ton sous-domaine (ex. `bot.mondomaine.fr`) | Traefik route ce domaine vers le bot. **Le nom seul** : ni `https://`, ni `/` à la fin |
 | `ACME_EMAIL` | ton email | Certificat HTTPS gratuit |
 | `CLE_API_CLAUDE` | ta clé | Sans elle, aucune réponse générée |
 | `MODELE_CLAUDE` | `claude-sonnet-5` | Le modèle utilisé |
@@ -96,6 +159,12 @@ vide — et répondra « À COMPLÉTER » à tes testeurs.
 ⚠️ **`WEBHOOK_DISCORD` vide = toutes les pannes deviennent silencieuses.** Les
 alertes existent quand même, mais uniquement dans les logs (étape 9).
 
+⚠️ **Si tu changes `DOMAIN`** (nouveau nom de domaine à la place de l'ancien),
+l'URL de l'External Request dans ManyChat pointe encore vers l'ancien : elle
+n'appelle plus rien, et ManyChat ne signale aucune erreur. **Va la corriger**
+(étape 7c) — c'est exactement le genre de panne silencieuse qui dure des
+semaines.
+
 Pour enregistrer dans nano : `Ctrl+O`, `Entrée`, puis `Ctrl+X`.
 
 ---
@@ -109,6 +178,10 @@ docker compose up -d
 ```
 
 `build` réinstalle les dépendances — comptez une à deux minutes.
+
+Le serveur accède au dépôt (privé) par une **clé de déploiement GitHub en
+lecture seule** (`~/.ssh/github_deploy`). Si `git pull` se met un jour à demander
+un identifiant, c'est cette clé qui a été retirée du dépôt.
 
 **Si `git pull` refuse** parce que des fichiers ont été modifiés sur le serveur :
 
@@ -127,7 +200,7 @@ réseau (relance) ou un paquet manquant dans `requirements.txt`.
 
 ```bash
 docker compose ps        # les deux services doivent être "running"
-curl -s https://<ton-domaine>/
+curl -s https://automatisations-ia-w.fr/
 ```
 
 Tu dois maintenant voir **`{"statut":"ok","en_attente":0}`**. Le champ
@@ -135,6 +208,13 @@ Tu dois maintenant voir **`{"statut":"ok","en_attente":0}`**. Le champ
 
 Le service `bot` n'expose aucun port sur le serveur — c'est Traefik qui route le
 domaine vers lui. Donc `curl localhost:8000` ne répond pas, c'est normal.
+
+**Si `curl` se plaint du certificat**, c'est que Let's Encrypt n'a pas encore
+abouti. Laisse une minute, puis regarde ce que dit Traefik :
+
+```bash
+docker compose logs --tail 50 traefik | grep -i acme
+```
 
 **Si tu ne connais pas (ou plus) ton domaine**, cette commande te le rappelle :
 
@@ -168,7 +248,7 @@ suivante.
 **External Request** :
 
 - Méthode : `POST`
-- URL : `https://<ton-domaine>/webhook/manychat`
+- URL : `https://automatisations-ia-w.fr/webhook/manychat`
 - Header : `X-Secret-Webhook` = la valeur exacte de `SECRET_WEBHOOK`
 - Body (JSON) :
 
@@ -267,6 +347,8 @@ Toute ligne commençant par `[alerte]` est un problème.
 | Le bot répond « À COMPLÉTER » | Mauvais fichier de connaissances | `FICHIER_CONNAISSANCES`, étape 4 |
 | Rien ne se passe du tout | Message dans les Demandes, ou flow désactivé | Compte testeur abonné ? Flow actif ? |
 | Deux réponses à un seul message | Deux flows actifs, ou plusieurs processus | Un seul flow ; ne jamais ajouter `--workers` |
+| Certificat invalide / auto-signé | Le DNS ne pointait pas encore sur le VPS quand Traefik a demandé le certificat | Vérifier l'étape 0, puis `docker compose restart traefik` |
+| Logs Traefik : erreur `CAA` | La zone DNS interdit Let's Encrypt | Supprimer l'entrée `CAA`, ou y autoriser `letsencrypt.org` |
 
 ---
 
