@@ -577,6 +577,21 @@ bloc à la prochaine séance — il ne reste que trois arbitrages à rendre en a
   3) alléger le prompt en dernier — chaque consigne a été ajoutée après un échec
   observé, les retirer les rouvre. Rappel d'échelle : Claude pèse ~4 $ sur ~35-45 €
   d'outils mensuels, c'est le plus petit poste de la facture.
+- **VPS diagnostiqué depuis l'extérieur** (2026-09-18) : `164.132.196.216`,
+  nom d'hôte `vps-88b59395.vps.ovh.net`, VPS-1 à Strasbourg. **Le serveur tourne** :
+  ports 22/80/443 ouverts, le port 80 redirige vers HTTPS (signature de Traefik),
+  HTTPS répond 404 sur l'IP nue — normal, Traefik ne sert que le bon domaine.
+  - **Traefik ne présente que son certificat par défaut** (auto-signé, généré le
+    27 juillet 2026), y compris avec le nom d'hôte OVH en SNI. Le nom d'hôte OVH
+    ne résout pas non plus depuis l'extérieur : **ce n'est pas le `DOMAIN`**.
+  - **Le `DOMAIN` reste inconnu** : rien dans DuckDNS côté Wassim, rien dans le
+    dépôt. Source la plus rapide : l'URL de l'External Request dans ManyChat.
+  - ⚠️ **Piste pour la panne de 2 mois (0 run)** : si le sous-domaine DuckDNS a
+    disparu, ManyChat n'atteint plus rien et n'en signale rien. À confirmer dès
+    qu'on a le domaine.
+- ⚠️ **Fausse manœuvre évitée de justesse** : « Réinstaller mon VPS » d'OVH propose
+  un champ « clé SSH publique » — mais formate tous les disques. Ne jamais passer
+  par là pour ajouter une clé : `~/.ssh/authorized_keys` suffit.
 - **`DEPLOIEMENT.md` créé** : procédure complète de déploiement, de la connexion
   SSH au premier message testé — variables du `.env` (avec le piège
   `FICHIER_CONNAISSANCES`), `git pull`, les cinq réglages ManyChat, les cinq
