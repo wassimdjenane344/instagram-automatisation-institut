@@ -199,6 +199,12 @@ Toutes vérifiées le 2026-09-11 sur la documentation officielle.
   il n'apporterait rien — seuls 22, 80 et 443 écoutent vers l'extérieur.
 - **`fail2ban` bannit après 3 échecs** et le port 22 passe en *timeout*, ce qui
   ressemble à un serveur mort. Le web qui répond encore prouve le contraire.
+- **`apt-get upgrade` ne suffit pas à être à jour.** Il n'installe jamais de
+  nouveau paquet, donc il saute tout ce qui en exige — typiquement **les mises à
+  jour de noyau**, qui sont justement des mises à jour de sécurité. Il l'annonce
+  dans un discret « kept back ». Le compteur affiché à la connexion SSH, lui, les
+  compte : quand les deux se contredisent, **c'est le bandeau qui a raison**.
+  Vérifier avec `apt list --upgradable`, appliquer avec `dist-upgrade`.
 
 **ManyChat**
 
@@ -1155,8 +1161,16 @@ laissée ouverte pendant toute l'opération.
   démarrage — c'est cet avertissement qui l'a fait découvrir.
 
 **Mises à jour passées et serveur redémarré** (lancé par Wassim) : les **118
-mises à jour, dont 100 de sécurité**, sont appliquées, **0 restante**. Le reboot
-était demandé par `libc6`, pas par le noyau.
+mises à jour, dont 100 de sécurité**, sont appliquées. Le reboot était demandé
+par `libc6`, pas par le noyau.
+
+⚠️ **Correction du même jour : « 0 restante » était faux.** `apt-get upgrade`
+refuse d'installer de *nouveaux* paquets, donc il **saute silencieusement** tout
+ce qui en demande — et ne le dit que dans une ligne « kept back » noyée dans sa
+sortie. Six paquets étaient dans ce cas, dont le **noyau** (`linux-image-virtual`
+5.15.0.**173** → **191**, marqué `jammy-security`) et `netplan.io`. Seul
+`apt-get dist-upgrade` les applique. Simulation vérifiée avant de lancer : aucune
+suppression de paquet, 34 Go libres, pas de `/boot` séparé.
 
 ✅ **Le redémarrage a servi de test, et c'est l'information utile de la séance** :
 il a prouvé que `00-durcissement.conf` **gagne toujours après que cloud-init a
