@@ -43,6 +43,36 @@ et par domaine.
 
 ## Étape 1 — Se connecter au serveur
 
+🔑 **Depuis le durcissement du 2026-09-21, le mot de passe est refusé.** Seule la
+clé `~/.ssh/ovh_bot_instagram` est acceptée. Un `ssh ubuntu@164.132.196.216`
+sans rien d'autre renvoie `Permission denied (publickey)` — ce n'est pas une
+panne, c'est le réglage voulu.
+
+Un fichier `~/.ssh/config` a été posé sur le PC pour que ce soit transparent.
+Les trois formes suivantes marchent :
+
+```bash
+ssh bot                        # le plus court
+ssh bot-instagram
+ssh ubuntu@164.132.196.216     # l'ancienne habitude, toujours valable
+```
+
+**Depuis une autre machine**, où ce fichier n'existe pas, il faut désigner la
+clé à la main :
+
+```bash
+ssh -i ~/.ssh/ovh_bot_instagram ubuntu@164.132.196.216
+```
+
+**Si la clé est perdue** : la console KVM d'OVH reste la porte de secours, elle
+ne passe pas par SSH. De là, on peut poser une nouvelle clé publique dans
+`~/.ssh/authorized_keys`, ou réactiver temporairement le mot de passe en
+modifiant `/etc/ssh/sshd_config.d/00-durcissement.conf`.
+
+---
+
+### Pour mémoire — la procédure d'origine, par mot de passe
+
 ```bash
 ssh <utilisateur>@<ip-du-vps>
 ```
