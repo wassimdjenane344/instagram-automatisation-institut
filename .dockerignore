@@ -7,3 +7,8 @@ __pycache__
 cloudflared.exe
 ngrok.exe
 donnees
+
+# La page commerciale et la doc ne servent pas au bot : inutile de les copier
+# dans son image (site/ contient les videos de demo, ~6 Mo).
+site
+docs

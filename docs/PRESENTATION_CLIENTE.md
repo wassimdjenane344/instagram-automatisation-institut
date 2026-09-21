@@ -13,6 +13,40 @@ quel devant elle, tout est à reformuler/condenser au moment de faire le support
 
 ---
 
+## Déroulé minuté du rendez-vous (écrit le 2026-09-19, pour le 20/09)
+
+**Cible : 30 minutes de présentation, puis on la laisse parler.** Les blocs
+ci-dessous sont la matière ; ceci est l'ordre dans lequel on passe le support.
+
+| Temps | Section du support | Ce qu'on y fait |
+|---|---|---|
+| 0-3 min | **Le constat** | Partir de ses soirées, pas de la technique. La laisser dire « oui, c'est exactement ça » avant de montrer quoi que ce soit |
+| 3-5 min | **Comment ça marche** | Les trois temps. Ne pas expliquer ManyChat, ni Claude, ni le serveur. Elle s'en moque |
+| 5-15 min | **En situation** | **Cliquer trois exemples, pas sept** (voir l'ordre ci-dessous). Les quatre autres restent disponibles si elle pose la question |
+| 15-18 min | **Les garanties** | Le moment où elle décide de faire confiance ou non |
+| 18-21 min | **La mise en place** | « Votre seul geste technique : m'inviter. » Rassure sur le fait qu'elle ne perd pas son compte |
+| 21-28 min | **Coûts + Investissement** | Enchaîner les deux. Le détail des coûts sert à justifier le prix, pas à l'impressionner |
+| 28-30 min | **Le déroulé proposé** | Fermer sur « on n'y va pas à l'aveugle » : période de validation, puis automatique |
+| bonus | **La vidéo** | **Uniquement si elle se plaint de manquer de temps pour ses reels.** Sinon, ne pas l'ouvrir : ça brouille le message et ça vend du rêve non tenu |
+
+**Les trois exemples à cliquer, dans cet ordre :**
+
+1. **Une question de prix** — la plus fréquente, gain immédiat, elle se projette.
+2. **Un sujet délicat** (réclamation) — le moment fort. Elle voit l'assistante
+   refuser de répondre, la prévenir, et se taire. C'est ce qui la rassure sur le
+   fait qu'on ne parle pas à sa place. **Ne jamais sauter celui-là.**
+3. **Une demande de rendez-vous** — elle garde la main sur son agenda.
+
+Les quatre autres (messages fragmentés, remise, photo, question imprévue) sont
+des réponses à des objections, pas des arguments. On les ouvre si elle demande.
+
+**Ce qu'on ne dit pas** : ManyChat, Claude, Docker, le serveur, les tokens, le
+coût par message. Si elle demande « c'est quoi la technologie derrière », une
+phrase suffit : *« la même intelligence artificielle que ChatGPT, mais qui ne
+connaît que votre institut et n'a le droit de dire que ce que vous avez validé. »*
+
+---
+
 ## Bloc 1 — Le problème (partir de son quotidien, pas de la technique)
 
 Points à lui faire dire/confirmer plutôt qu'affirmer :
@@ -214,24 +248,27 @@ le ferait quelqu'un qui prend le temps de lire avant de répondre.
 À dire en une phrase pendant la démo, en montrant l'exemple : *« il attend que
 la cliente ait fini sa phrase avant de répondre, comme vous le feriez. »*
 
-### La nuance à annoncer franchement : les demandes de message
+### Les demandes de message : limite probablement tombée, à confirmer chez elle
 
-À dire **spontanément**, pas à laisser découvrir — c'est le genre de détail qui,
-si elle le trouve seule après coup, jette le doute sur tout le reste.
+**Ce paragraphe annonçait une limite qui n'existe peut-être plus.** Le
+2026-09-19, un compte n'ayant jamais interagi avec le compte de test a écrit et
+l'assistante a répondu seule, sans acceptation manuelle.
 
-Instagram isole le tout premier message d'une personne **qui ne la suit pas** dans
-l'onglet « Demandes ». Aucune automatisation ne s'y déclenche : c'est une règle
-Instagram, aucun outil au monde ne la contourne.
+⚠️ **On ne sait pas encore pourquoi**, donc on ne sait pas si ça se reproduira
+sur son compte à elle. **Ne rien promettre là-dessus avant de l'avoir testé sur
+son compte** — c'est cinq minutes le jour de l'installation.
 
-Comment le formuler : *« Vos clientes qui vous suivent déjà sont prises en charge
-automatiquement, dès le premier mot — et c'est la grande majorité de vos messages.
-Pour une inconnue qui vous écrit pour la première fois, Instagram la met en
-attente dans vos demandes : vous acceptez d'un clic, et l'assistant prend le
-relais sur toute la suite de la conversation. Vous n'avez jamais à rédiger la
-réponse, juste à accepter. »*
+- Si le test passe : ne rien annoncer du tout, il n'y a plus de nuance à dire.
+- S'il ne passe pas : reprendre l'ancienne formulation — *« pour une inconnue qui
+  vous écrit pour la première fois, vous acceptez d'un clic et l'assistante prend
+  le relais sur toute la suite. Vous n'avez jamais à rédiger la réponse. »*
 
-Ce qu'il faut qu'elle retienne : le geste qui lui reste est **une acceptation**,
-pas une rédaction.
+**La vraie chose à lui annoncer franchement, elle, est ailleurs** : quand *elle*
+répond elle-même depuis ManyChat, le bot se met en pause 24 h sur cette
+conversation — et pendant ce temps les messages de la cliente ne déclenchent plus
+rien du tout, aucune trace nulle part. Vu de sa fenêtre, ça ressemble exactement à
+une panne. Si elle découvre ça seule, elle croira à un bug ; si tu lui dis avant,
+c'est une protection (« le bot ne vous coupe jamais la parole »).
 
 ---
 
@@ -263,13 +300,54 @@ comprenne que ça grandit avec elle, sans lui vendre 10 choses d'un coup.
 - **Qualification plus fine** : l'assistant identifie ce que cherche la personne
   et l'oriente vers la bonne prestation, avec un vrai parcours de conseil.
 
-### Plus tard (gros morceau, à ne mentionner que si elle est réceptive)
+### Plus tard — la vidéo (à ne sortir que si elle se plaint de manquer de temps)
 
-- **Génération automatique de reels avec son avatar vidéo** (Module 2) : un clone
-  vidéo créé une fois à partir d'une vidéo d'elle, puis des reels générés
-  automatiquement — elle valide juste le texte d'un clic, sans filmer ni monter.
-  → À ne présenter que si elle se plaint de ne pas avoir le temps de faire du
-  contenu. Sinon ça brouille le message principal.
+**La distinction à lui faire, parce qu'elle décide de tout le reste :**
+
+| | Ce que ça fait | Outils | Coût réel d'un reel de 20 s |
+|---|---|---|---|
+| **Jumeau numérique** | **Elle**, face caméra, depuis un texte écrit. Même visage d'une vidéo à l'autre. 2 min de tournage, une seule fois | HeyGen, Synthesia | ~0,35 $ + ~24 $/mois |
+| **Vidéo générative** | Des images d'ambiance, de soin, de produit, depuis une description. **Pas elle** | Veo 3.1, Sora 2, Kling 3.0, Runway Gen-4.5, Higgsfield (qui les regroupe) | **10 à 15 $** (0,50-0,75 $/s), ou ~20 $/mois en forfait pour quelques vidéos |
+
+**L'état honnête au 2026-09-19** : le jumeau est bon marché mais le rendu ne
+convainc pas (tests de Wassim, 2026-09-17) ; le génératif est superbe mais ce
+n'est pas elle, et ce n'est pas donné. C'est **ça**, la raison de ne pas vendre
+le module — et c'est bien plus crédible devant elle qu'un vague « ça coûte cher ».
+
+**Posture retenue le 2026-09-19 : on ne vend RIEN sur la vidéo. On accompagne.**
+
+L'automatisation par API est abandonnée (voir Décisions). Ce qu'on propose :
+l'aider à créer son avatar et ses premières vidéos, **inclus dans
+l'accompagnement**, puis elle est autonome. Elle paie HeyGen en direct.
+
+- *« Je ne vous vends rien là-dessus. L'offre gratuite de HeyGen permet de créer
+  un avatar à votre image sans carte bancaire — assez pour juger si ça vous
+  ressemble. Au-delà c'est ~29 € par mois, payés directement à l'outil, je ne
+  prends rien au passage. Si vous voulez essayer, on crée votre avatar ensemble
+  et on fait vos premières vidéos côte à côte. »*
+- **Dire « inclus dans l'accompagnement », pas « gratuitement ».** Même geste,
+  mais « gratuit » ouvre une porte sans limite qu'elle prendra pour un dû ; 
+  « inclus » borne naturellement la chose à la mise en route.
+- **Chiffres à avoir en tête** (Studio, vérifiés le 19/09) : Creator 29 $/mois =
+  600 crédits ; Avatar V consomme 20 crédits/minute, soit 10 pour un reel de 30 s
+  → **60 reels par mois**, très au-dessus de son rythme. Ne sortir ces chiffres
+  que si elle demande « et ça coûte combien ? ».
+- **Ce que ça t'apporte** : tu es celui qui lui fait gagner du temps sans lui
+  vendre une ligne de plus. C'est exactement l'inverse d'Agentova, et c'est
+  l'argument le plus solide du rendez-vous.
+
+**Trois choses à ne pas oublier si elle mord :**
+
+- **Un « presque elle » est pire que rien.** Ses clientes connaissent son visage ;
+  une imitation approximative se voit, et elle contaminerait la confiance dans
+  l'assistante, qui, elle, fonctionne.
+- **Même obligation de transparence que pour le bot** (AI Act art. 50) : une
+  vidéo d'avatar doit être signalée comme telle.
+- **La vérification d'identité HeyGen est à refaire** si son apparence change
+  beaucoup (coiffure, couleur de cheveux).
+
+### Plus tard — autre
+
 - **Site internet** : à évoquer seulement si elle en parle d'elle-même.
 
 ---

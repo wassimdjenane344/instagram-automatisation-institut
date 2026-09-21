@@ -11,7 +11,8 @@ Instagram (DM) → ManyChat → notre backend (ce projet) → Claude → répons
 
 ```
 ├── base_connaissances.json     Contenu métier (à remplir) : horaires, tarifs, FAQ, ton
-├── DEPLOIEMENT.md              Procédure de déploiement, pas à pas
+├── docs/                       Toute la documentation (voir plus bas)
+├── site/                       La page commerciale publiée sur presentation.<DOMAIN>
 ├── .env.example                Modèle des secrets à copier en .env
 ├── requirements.txt
 ├── app/
@@ -133,7 +134,7 @@ connaître avant de l'activer :
 
 La procédure complète — connexion au VPS, variables du `.env`, `git pull`,
 configuration ManyChat, premier test et pannes courantes — est dans
-**[DEPLOIEMENT.md](DEPLOIEMENT.md)**, étape par étape.
+**[docs/DEPLOIEMENT.md](docs/DEPLOIEMENT.md)**, étape par étape.
 
 Le résumé, quand on connaît déjà la manœuvre :
 

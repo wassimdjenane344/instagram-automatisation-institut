@@ -15,12 +15,12 @@ l'architecture retenue, et une roadmap de développement. **Lis-le avant de comm
 
 ## Suivi de projet — à faire systématiquement, sans qu'on te le demande
 
-`SUIVI_PROJET.md` est le journal de bord du projet : l'état réel au jour le jour,
+`docs/SUIVI_PROJET.md` est le journal de bord du projet : l'état réel au jour le jour,
 les décisions prises avec leur raison, ce qui reste à trancher, et les contraintes
 techniques déjà vérifiées. Ce fichier-ci (`CLAUDE.md`) décrit la vision et change
-rarement ; `SUIVI_PROJET.md` décrit la réalité et change tout le temps.
+rarement ; `docs/SUIVI_PROJET.md` décrit la réalité et change tout le temps.
 
-**Au début de chaque séance :** lis `SUIVI_PROJET.md` avant toute autre chose.
+**Au début de chaque séance :** lis `docs/SUIVI_PROJET.md` avant toute autre chose.
 Il t'évite de reposer des questions déjà tranchées et de re-chercher des
 contraintes déjà vérifiées. En cas de contradiction entre ce fichier et l'état
 réel du code, c'est le code qui fait foi — et il faut alors corriger le suivi.
@@ -206,6 +206,15 @@ jours) avant de passer en automatique complet.
 
 
 Module 2 — Jumelle IA (génération vidéo automatisée)
+
+> ⚠️ **ABANDONNÉ le 2026-09-19 en tant que produit.** Tout ce qui suit décrit un
+> pipeline automatisé par API qui ne sera pas construit : les tarifs HeyGen Studio
+> vérifiés le même jour montrent qu'un abonnement à 29 $/mois couvre 60 reels,
+> soit bien plus que le besoin — l'automatisation n'apporterait aucune économie.
+> Ce qui la remplace : de l'accompagnement (aider la cliente à créer son avatar et
+> ses premières vidéos, inclus dans l'offre principale). Voir « Décisions prises »
+> dans `docs/SUIVI_PROJET.md`. La section ci-dessous est conservée pour mémoire.
+
 Concept
 
 Automatiser la création de reels Instagram avec un clone vidéo de l'esthéticienne (via HeyGen Digital Twin), pour qu'elle n'ait plus à filmer ni à opérer HeyGen manuellement. Le seul geste qui lui reste : valider un script avant génération.

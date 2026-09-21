@@ -1,9 +1,12 @@
-# Deux services :
-# - traefik : reçoit tout le trafic web, gère le HTTPS automatiquement
-#   (certificat Let's Encrypt gratuit sur le domaine défini dans DOMAIN).
-# - bot     : notre backend Python (le cerveau qui appelle Claude).
+# Trois services :
+# - traefik      : reçoit tout le trafic web, gère le HTTPS automatiquement
+#                  (certificat Let's Encrypt gratuit sur les domaines ci-dessous).
+# - bot          : notre backend Python (le cerveau qui appelle Claude).
+# - presentation : un serveur de fichiers qui publie la page commerciale
+#                  envoyée aux prospects.
 #
-# Traefik route uniquement les requêtes destinées à DOMAIN vers le service bot.
+# Traefik aiguille selon le domaine appelé : DOMAIN vers le bot,
+# presentation.DOMAIN vers la page commerciale.
 # Variables (DOMAIN, ACME_EMAIL, etc.) lues depuis le fichier .env à côté de ce fichier.
 
 services:
@@ -57,6 +60,26 @@ services:
       - "traefik.http.routers.bot.entrypoints=websecure"
       - "traefik.http.routers.bot.tls.certresolver=monresolver"
       - "traefik.http.services.bot.loadbalancer.server.port=8000"
+
+  presentation:
+    image: nginx:alpine
+    restart: unless-stopped
+    # Le dossier site/ est monté tel quel, en lecture seule : la page est servie
+    # directement depuis le disque. Conséquence pratique : un `git pull` suffit
+    # pour la mettre à jour, sans `docker compose build`.
+    volumes:
+      - "./site:/usr/share/nginx/html:ro"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.presentation.rule=Host(`presentation.${DOMAIN}`)"
+      - "traefik.http.routers.presentation.entrypoints=websecure"
+      - "traefik.http.routers.presentation.tls.certresolver=monresolver"
+      - "traefik.http.services.presentation.loadbalancer.server.port=80"
 
 volumes:
   letsencrypt:

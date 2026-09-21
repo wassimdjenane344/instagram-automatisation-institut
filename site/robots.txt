@@ -1,0 +1,4 @@
+# Page commerciale envoyee par lien direct : on ne veut pas la voir remonter
+# dans Google quand une cliente cherche l'institut.
+User-agent: *
+Disallow: /

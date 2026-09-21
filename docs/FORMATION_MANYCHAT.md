@@ -44,7 +44,7 @@ pas publié, c'est la version précédente qui tourne.
 
 | Trigger | Se déclenche quand | À savoir |
 |---|---|---|
-| **Default Reply** | Un DM arrive et **aucun autre trigger** ne correspond | Le fourre-tout. Configurable pour ne prendre que les DM et **exclure les réponses aux stories**. C'est celui que notre projet utilise |
+| **Default Reply** | Un DM arrive et **aucun autre trigger** ne correspond | Le fourre-tout, celui que notre projet utilise. ⚠️ **Deux réglages décisifs**, voir juste en dessous |
 | **Keywords** | Le message contient ou égale un mot-clé | Fonctionne sur tous les canaux (Instagram, Messenger, WhatsApp, Telegram, SMS) |
 | **Story Reply** | Quelqu'un répond à une story ou y réagit par emoji | **Ne se déclenche pas** sur un *like* de story ni sur un commentaire |
 | **Story Mention Reply** | Ton compte est mentionné dans une story | Uniquement depuis un **profil public** |
@@ -52,16 +52,51 @@ pas publié, c'est la version précédente qui tourne.
 | **Live Comments** | Commentaire pendant un live | |
 | **Ice Breakers / Conversation Starters** | Questions proposées **avant** le premier message | Affichées par Instagram à l'ouverture de la conversation. Piste intéressante, voir §10 |
 
+### ⚠️ Default Reply : le réglage « once per 24 hours »
+
+✅ **Constaté le 2026-09-18, après une heure de débogage.** En ouvrant le nœud du
+trigger, deux options :
+
+- **`every time`** — se déclenche à chaque message.
+- **`once per 24 hours`** — ne se déclenche **qu'une fois par contact et par
+  tranche de 24 h**. C'était la valeur active.
+
+Avec `once per 24 hours`, tout a l'air cassé sans l'être : le message arrive bien
+dans l'Inbox, aucune ligne `Automation ... was triggered` n'apparaît, le compteur
+de runs reste figé, et le serveur n'est jamais appelé. Le `Test Request` continue
+de fonctionner puisqu'il court-circuite le déclencheur — ce qui égare encore plus.
+
+**Pour notre usage, il faut `every time`.** Sinon une cliente n'obtient une réponse
+qu'à son premier message de la journée, et toute conversation suivie est morte.
+
+**Second réglage, `Skip story replies`** : activé, le Default Reply ignore les
+réponses aux stories et ne prend que les DM. Notre code traite une réponse à story
+comme un DM ordinaire ; beaucoup n'étant que des emojis, l'activer évite des
+réponses pour rien. À trancher avec la cliente.
+
 ✅ **Contrainte majeure sur les commentaires** : le tout premier message envoyé en
 réponse à un commentaire est obligatoirement une **Private Reply en texte
 statique**. Aucun contenu dynamique possible à cette étape. Notre IA ne peut donc
 prendre le relais qu'au message **suivant**.
 
-✅ **Les demandes de message ne déclenchent rien.** Le premier DM d'une personne
-qui ne suit pas le compte atterrit dans l'onglet « Demandes » d'Instagram et
-n'active aucune automation. Elle doit l'accepter à la main ; ensuite seulement le
-bot prend le relais. C'est une limite de ManyChat, pas de Meta : l'API Instagram
-en direct, elle, reçoit bien ces messages.
+✅ **Un non-abonné peut recevoir une réponse automatique** — constaté le
+2026-09-19 avec un compte n'ayant jamais interagi : son DM n'est pas parti dans
+« Demandes » et le bot a répondu seul. Ce paragraphe affirmait le contraire
+jusqu'à cette date, sur la foi de la documentation ManyChat.
+
+⚠️ **On ne sait pas encore pourquoi.** Ce n'est pas le menu « Contrôles des
+messages » : côté web, Instagram n'y propose que « Qui peut vous envoyer des
+invitations par message » (Tout le monde / Vos followers / Personne), qui décide
+**qui a le droit d'écrire**, pas où le message atterrit. À creuser dans l'app
+mobile, qui expose parfois plus d'options que le web.
+
+➡️ **En pratique** : chez chaque cliente, rejouer le test (écrire depuis un compte
+qui n'a jamais interagi) plutôt que de se fier à une explication. Cinq minutes,
+et ça vaut mieux qu'une promesse.
+
+🔑 Réglage bien réel celui-là, à vérifier systématiquement : Contrôles des
+messages → *Outils connectés* → **« Autoriser l'accès aux messages »**. S'il est
+coupé, ManyChat ne reçoit rien du tout, quelle que soit la config du flow.
 
 ---
 
@@ -253,6 +288,19 @@ la personne assignée à la conversation. À préférer : une conversation
 **Pour la mise en production chez la cliente** : elle doit être membre de
 l'équipe ManyChat, avoir installé l'application mobile, et avoir les
 notifications activées — dans ManyChat **et** au niveau du système du téléphone.
+
+✅ **Et surtout, le tri des notifications** (constaté le 2026-09-18 : sans ça, on
+reçoit une push par message reçu, ce qui vide le produit de son intérêt). Dans
+l'application mobile, écran *Notifications* :
+
+- **NEW MESSAGE → « Assigned to me » et « Unassigned » : OFF.** C'est le spam.
+- **ACTIONS → « Notify admins » : ON.** C'est l'action *Notify Assignees* de notre
+  flow d'escalade — la seule notification qui doit passer.
+- INSIGHTS : au choix, c'est du bruit ManyChat.
+
+⚠️ Couper les notifications « en bloc » supprime aussi l'alerte d'escalade : plus
+personne n'est prévenu qu'une cliente signale une réaction allergique. Toujours
+vérifier dans les deux sens (message banal = silence, mot-clé sensible = alerte).
 
 - ✅ **Il n'existe aucun trigger « l'admin a répondu ».** Notre backend ne peut pas
   savoir qu'elle a repris la main. C'est la raison d'être de notre verrou de 24 h

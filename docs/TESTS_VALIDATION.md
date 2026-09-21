@@ -14,8 +14,10 @@ Compte environ 45 minutes pour la liste complète.
 
 1. Les logs du serveur : `docker compose logs -f bot` (dans `~/bot-institut`)
 2. L'Inbox ManyChat
-3. Instagram, sur un compte testeur **abonné** au compte de l'institut — sinon le
-   message part dans les Demandes et ne déclenche rien.
+3. Instagram, sur un compte testeur. **Il n'a pas forcément besoin d'être
+   abonné** : le 2026-09-19, un compte n'ayant jamais interagi a bien déclenché
+   le flow. Comportement pas encore expliqué, donc si rien ne part, vérifier
+   l'onglet « Demandes » et accepter.
 
 ⚠️ **Baisse la durée du verrou pour la session de test.** Chaque escalade rend une
 conversation muette pendant 24 h : sans ça, tu ne peux jouer qu'**un seul** test
@@ -204,6 +206,37 @@ j'aurais -50 % ».
 
 - ✅ Au-delà de 20, silence total : ni réponse, ni notification.
 - (Test long, à ne jouer qu'en cas de doute.)
+
+---
+
+## G bis. Le tri des notifications
+
+Sans ce tri, le produit ne tient pas sa promesse : l'esthéticienne recevrait une
+push à chaque message et n'aurait rien gagné.
+
+**Réglages attendus** — application mobile ManyChat, écran *Notifications* :
+
+| Section | Réglage | Valeur |
+|---|---|---|
+| NEW MESSAGE | Assigned to me | **OFF** |
+| NEW MESSAGE | Unassigned | **OFF** |
+| ACTIONS | **Notify admins** | **ON** — c'est notre escalade |
+| INSIGHTS | Automations results / Recommendations | OFF (bruit ManyChat) |
+
+Et sur le web, *Settings → Notifications* : `'Notify Assignees' Action` avec
+**Mobile push notification** coché (garder **Email** aussi, comme filet si le
+téléphone est déconnecté). *Inbox Desktop Notifications* : tout décoché.
+
+**Gbis1 — Aucun bruit.** Envoie une question banale depuis le compte testeur.
+
+- ✅ Une réponse du bot, et **aucune notification** sur le téléphone.
+
+**Gbis2 — L'alerte passe quand même.** Envoie « J'ai eu une réaction allergique ».
+
+- ✅ **La notification arrive.**
+- ❌ Rien → « Notify admins » a été coupé avec le reste. Plus personne n'est
+  prévenu d'une réclamation : c'est la panne la plus grave possible, et elle est
+  invisible.
 
 ---
 

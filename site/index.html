@@ -1,3 +1,11 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Une assistante virtuelle qui repond aux messages Instagram de votre institut, avec vos tarifs et vos horaires.">
+<meta name="theme-color" content="#EEF2EF">
 <title>Assistante Instagram de l'institut</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -84,7 +92,7 @@
   }
   .topbar .wrap { display: flex; align-items: center; gap: 28px; height: 60px; }
   .brand { font-family: var(--display); font-size: 18px; white-space: nowrap; }
-  .chapters { display: flex; gap: 22px; overflow-x: auto; scrollbar-width: none; }
+  .chapters { display: flex; gap: 22px; overflow-x: auto; scrollbar-width: none; min-width: 0; }
   .chapters::-webkit-scrollbar { display: none; }
   .chapters a {
     color: var(--ink-soft); text-decoration: none; font-size: 14px; font-weight: 500; white-space: nowrap;
@@ -155,6 +163,7 @@
 
   /* Scénarios */
   .scenarios { display: grid; grid-template-columns: 1fr 380px; gap: 48px; align-items: start; }
+  .scenarios > * { min-width: 0; }
   .tablist { display: grid; gap: 8px; }
   .tab {
     font: inherit; text-align: left; cursor: pointer; background: transparent; color: var(--ink);
@@ -208,6 +217,9 @@
   .study p { color: var(--ink-soft); font-size: 18px; }
   .study p.study-lede { color: var(--ink); font-size: 22px; line-height: 1.45; }
   .study b { font-weight: 600; color: var(--ink); }
+  .demo-video { width: 100%; max-width: 300px; max-height: 60vh; margin: 0 auto; border-radius: 18px; display: block; background: #000; box-shadow: 0 18px 40px rgba(0,0,0,.18); }
+  .demo-video-legende { color: var(--ink-soft); font-size: 15px; margin-top: 10px; }
+  @media (max-width: 860px) { .video-grid { grid-template-columns: 1fr; gap: 28px; } }
   .text-link { justify-self: start; color: var(--accent); font-weight: 600; text-decoration: none; border-bottom: 1px solid currentColor; }
   .status {
     background: var(--ink); color: var(--ground); border-radius: 18px; padding: 32px;
@@ -327,14 +339,15 @@
     .compare-row > div:last-child::before { content: "Avec l'assistante · "; color: var(--accent); font-weight: 600; }
     .candid { grid-template-columns: 1fr; gap: 8px; }
     .cost-option-grid { grid-template-columns: 1fr; }
-    .tablist { grid-auto-flow: column; grid-auto-columns: 78%; overflow-x: auto; padding-bottom: 6px; }
+    .tablist { grid-auto-flow: column; grid-auto-columns: 78%; overflow-x: auto; padding-bottom: 6px; min-width: 0; }
   }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     .panel.play .thread > * { animation: none; }
   }
 </style>
-
+</head>
+<body>
 <header class="topbar">
   <div class="wrap">
     <div class="brand">Votre assistante Instagram</div>
@@ -590,24 +603,12 @@
 
   <section class="band alt" id="benefices">
     <div class="wrap">
-      <div class="section-head">
-        <div class="eyebrow">Ce qui change pour vous</div>
-        <h2>Pas un robot qui vous remplace. Un filtre qui vous rend du temps.</h2>
-      </div>
-      <div class="compare" role="table" aria-label="Aujourd'hui et avec l'assistante">
-        <div class="compare-row compare-head" role="row"><div role="columnheader">Aujourd'hui</div><div role="columnheader">Avec l'assistante</div></div>
-        <div class="compare-row" role="row"><div role="cell">Réponse en quelques heures, parfois le lendemain</div><div role="cell">Réponse en quelques secondes, le soir et le dimanche compris</div></div>
-        <div class="compare-row" role="row"><div role="cell">Les mêmes questions répétées toute la journée</div><div role="cell">Vous ne voyez plus que ce qui mérite votre attention</div></div>
-        <div class="compare-row" role="row"><div role="cell">Le téléphone consulté entre deux clientes</div><div role="cell">Toute votre attention pour la cliente en cabine</div></div>
-        <div class="compare-row" role="row"><div role="cell">Dire non soi-même aux négociations</div><div role="cell">Un refus déjà écrit, appliqué avec tact</div></div>
-      </div>
-
       <div class="candid">
         <div class="mark" aria-hidden="true">i</div>
         <div>
           <h3>Un point à connaître, en toute transparence</h3>
           <p><b>Vos clientes qui vous suivent déjà sont prises en charge dès le premier mot</b> — et ce sont la grande majorité de vos messages.</p>
-          <p>Quand une personne qui ne vous suit pas vous écrit pour la toute première fois, Instagram range son message dans vos « Demandes », et l'outil que nous utilisons ne peut pas y répondre automatiquement. <b>Vous acceptez d'un geste, et l'assistante prend le relais</b> pour toute la suite de la conversation. Vous n'avez rien à rédiger.</p>
+          <p>En revanche, quand <b>vous</b> répondez vous-même à une cliente depuis l'application, l'assistante se met volontairement en retrait sur cette conversation pendant 24 h — elle ne vous coupe jamais la parole. Pendant ce temps, les messages de cette cliente-là ne déclenchent plus de réponse automatique : c'est voulu, ce n'est pas une panne.</p>
         </div>
       </div>
     </div>
@@ -616,14 +617,35 @@
   <section class="band" id="video">
     <div class="wrap">
       <div class="section-head">
-        <div class="eyebrow">Piste à l'étude · Vidéo</div>
-        <h2>Et des reels avec un avatar à votre image ?</h2>
+        <div class="eyebrow">Testé pour vous · Vidéo</div>
+        <h2>Et des reels sans avoir à filmer ?</h2>
       </div>
       <div class="video-grid">
         <div class="study">
-          <p class="study-lede">C'est une technologie que j'étudie en ce moment. <b>Aujourd'hui, elle coûte très cher</b> : un abonnement mensuel, puis chaque vidéo facturée à la seconde.</p>
-          <p>Je continue de regarder ce qui pourrait vraiment valoir le coup pour vous. Si une option tient la route, je reviens vers vous avec des chiffres précis.</p>
-          <a class="text-link" href="#couts">Voir le détail des coûts</a>
+          <p class="study-lede">J'ai testé l'outil qui fait référence aujourd'hui, <b>HeyGen</b>, et le résultat est bon. Assez bon pour que je vous en parle, HeyGen permet surtout de faire des vidéos de trois minutes maximum en 1080p — <b>mais c'est à vous de juger sur votre propre visage.</b></p>
+
+          <figure style="margin:0">
+            <video class="demo-video" controls preload="metadata" playsinline>
+              <source src="demo-avatar.mp4" type="video/mp4">
+              <source src="demo-avatar.mov" type="video/quicktime">
+              Votre navigateur ne peut pas lire cette vidéo.
+            </video>
+            <figcaption class="demo-video-legende">Un exemple de ce que produit l'outil aujourd'hui.</figcaption>
+          </figure>
+
+
+          <div class="status-item">
+            <b>Comment ça marche</b>
+            <p>Vous filmez deux minutes une seule fois. Ensuite, chaque reel se fabrique à partir d'un texte écrit : c'est votre visage et votre voix qui parlent, sans que vous ayez à filmer, vous coiffer ou recommencer dix fois.</p>
+          </div>
+          <div class="status-item">
+            <b>Essayez de votre côté, c'est gratuit</b>
+            <p>HeyGen offre <b>trois vidéos par mois</b>, sans carte bancaire, avec un avatar à votre image. C'est largement assez pour répondre à la seule question qui compte : <b>est-ce que je posterais ça ?</b></p>
+          </div>
+          <div class="status-item">
+            <b>Et je vous aide à le créer</b>
+            <p>La mise en route est la partie pénible : la vidéo de référence, la vérification d'identité, les premiers réglages. <b>On le fait ensemble</b>, et vous repartez autonome.</p>
+          </div>
         </div>
         <div class="status">
           <div class="eyebrow">Ce qui change dès maintenant</div>
@@ -631,7 +653,7 @@
           <p>Plus besoin de répondre aux mêmes questions le soir ou entre deux clientes. Ce temps-là, vous pouvez le consacrer à ce qui fait grandir votre compte : vos propres vidéos.</p>
           <div class="status-item">
             <b>Vos vidéos, avec votre vraie voix</b>
-            <p>Votre savoir-faire, filmé par vous. C'est ce que vos clientes viennent chercher sur votre compte.</p>
+            <p>Votre savoir-faire, filmé par vous : c'est ce que vos clientes viennent chercher. L'avatar est là pour les jours où vous n'avez ni le temps ni l'envie de filmer, pas pour vous remplacer.</p>
           </div>
           <div class="status-item">
             <b>Plus de visibilité, et l'assistante suit</b>
@@ -699,7 +721,7 @@
           </ol>
         </div>
       </div>
-      <p class="prereq"><b>À prévoir de votre côté :</b> un compte Instagram professionnel relié à une Page Facebook (gratuit, deux minutes si ce n'est pas déjà fait), et un abonnement ManyChat Pro à votre nom — l'outil officiel qui relie l'assistante à Instagram.</p>
+      <p class="prereq"><b>À prévoir de votre côté :</b> un compte Instagram professionnel (gratuit, deux minutes si ce n'est pas déjà fait), et un abonnement ManyChat Pro à votre nom — l'outil officiel qui relie l'assistante à Instagram.</p>
     </div>
   </section>
 
@@ -741,12 +763,13 @@
         <small>ManyChat et l'IA facturent en dollars : montants convertis et arrondis. L'IA se paie à l'usage — plus de messages, un peu plus de coût.</small>
       </div>
       <div class="cost-option">
-        <div class="eyebrow">Option vidéo avec avatar · non incluse</div>
+        <div class="eyebrow">Option vidéo avec avatar</div>
         <div class="cost-option-grid">
-          <div><div class="cost-name">Abonnement HeyGen</div><span class="price muted">29 à 49 $ / mois</span></div>
-          <div><div class="cost-name">Chaque vidéo générée</div><span class="price muted">≈ 1 à 4 $ la minute</span></div>
+          <div><div class="cost-name">Pour essayer</div><span class="price muted">gratuit, sans carte</span></div>
+          <div><div class="cost-name">Abonnement HeyGen</div><span class="price muted">≈ 29 € / mois</span></div>
         </div>
-        <p>La vidéo est facturée à la seconde, et le prix monte avec la qualité du rendu. Avec plusieurs reels par semaine, la facture grimpe vite : c'est pour ça que j'étudie encore la question avant de vous la proposer.</p>
+        <p>Tout est compris dans l'abonnement : à ce tarif, vous avez de quoi produire pas mal de reels par mois, tout dépend de leur durée. <b>
+          <br>Vous payez HeyGen directement</b> — et on travaillera ensemble afin de garantir une prise en main complète de l'outil.</p>
       </div>
     </div>
   </section>
@@ -833,3 +856,5 @@
     });
   })();
 </script>
+</body>
+</html>

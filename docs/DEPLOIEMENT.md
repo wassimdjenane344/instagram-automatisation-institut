@@ -281,9 +281,9 @@ toutes les heures de l'Inbox sont décalées.
 Un contact ManyChat n'existe qu'à partir du moment où quelqu'un a écrit au compte
 Instagram. Tant que personne n'a écrit, il n'y a **aucun** identifiant à trouver.
 
-Écris au compte de test **depuis un troisième compte Instagram qui le suit**. S'il
-ne le suit pas, le message atterrit dans les « Demandes » d'Instagram et ne
-déclenche rien — c'est une limite de ManyChat, pas un bug.
+Écris au compte de test **depuis un troisième compte Instagram**. Il n'a pas
+besoin de suivre le compte : vérifié le 2026-09-19, une demande de message
+déclenche bien l'automatisation — on a longtemps cru l'inverse.
 
 Puis, depuis ton PC :
 
@@ -345,10 +345,173 @@ Toute ligne commençant par `[alerte]` est un problème.
 | `addTagByName a échoué` | Le tag n'existe pas | Étape 7a |
 | La cliente reçoit une bulle vide | Le flow envoie encore la réponse de l'External Request | Étape 7c |
 | Le bot répond « À COMPLÉTER » | Mauvais fichier de connaissances | `FICHIER_CONNAISSANCES`, étape 4 |
-| Rien ne se passe du tout | Message dans les Demandes, ou flow désactivé | Compte testeur abonné ? Flow actif ? |
+| Rien ne se passe du tout | Flow désactivé, ou Default Reply sur `once per 24 hours` | Flow actif ? Réglage bien sur `every time` ? |
+| Rien ne se passe pour une personne qui ne suit pas le compte | Son DM part dans les « Demandes » | Comportement variable selon les comptes, cause non établie — tester avec un compte n'ayant jamais interagi, et faire accepter la demande en attendant |
+| ManyChat ne reçoit **rien du tout**, flow pourtant correct | Le toggle d'accès aux messages est coupé | Instagram → Contrôles des messages → Outils connectés → **Autoriser l'accès aux messages** |
 | Deux réponses à un seul message | Deux flows actifs, ou plusieurs processus | Un seul flow ; ne jamais ajouter `--workers` |
 | Certificat invalide / auto-signé | Le DNS ne pointait pas encore sur le VPS quand Traefik a demandé le certificat | Vérifier l'étape 0, puis `docker compose restart traefik` |
 | Logs Traefik : erreur `CAA` | La zone DNS interdit Let's Encrypt | Supprimer l'entrée `CAA`, ou y autoriser `letsencrypt.org` |
+
+---
+
+## Publier la présentation cliente
+
+Le dossier `site/` du dépôt est publié tel quel sur
+**`https://presentation.<DOMAIN>`** par un petit serveur nginx (service
+`presentation` du `docker-compose.yml`). C'est le lien à envoyer aux prospects :
+elles cliquent, la page s'ouvre dans leur navigateur, sur téléphone comme sur
+ordinateur, vidéo de démonstration comprise. Rien à télécharger, rien à
+installer.
+
+### La première fois — un enregistrement DNS à ajouter
+
+Le sous-domaine n'existe pas encore. Espace client OVH → **Web Cloud** → **Noms
+de domaine** → onglet **Zone DNS** → *Ajouter une entrée* :
+
+| Champ | Valeur |
+|---|---|
+| Type | `A` |
+| Sous-domaine | `presentation` |
+| Cible | l'IPv4 du VPS (la même que le domaine principal) |
+
+Vérifier **avant** de démarrer le service, sinon Let's Encrypt échoue :
+
+```powershell
+nslookup presentation.automatisations-ia-w.fr
+```
+
+Tu dois voir l'IPv4 du VPS. ⚠️ Let's Encrypt bloque après 5 échecs par heure et
+par domaine : ne pas relancer Traefik en boucle si le DNS n'est pas encore
+propagé (compter jusqu'à quelques heures).
+
+Ensuite, sur le serveur :
+
+```bash
+cd ~/bot-institut
+git pull
+docker compose up -d presentation
+```
+
+Puis vérifier, depuis le PC :
+
+```powershell
+curl.exe -s -o NUL -w "%{http_code}" https://presentation.automatisations-ia-w.fr/
+```
+
+`200` = la page est en ligne. Un certificat invalide au premier essai signifie
+presque toujours que le DNS ne pointait pas encore quand Traefik l'a demandé :
+corriger le DNS, puis `docker compose restart traefik`.
+
+### Les fois suivantes — mettre la page à jour
+
+Le dossier `site/` est **monté** dans le conteneur, pas copié dans une image.
+Donc pas de `build`, pas de redémarrage :
+
+```bash
+cd ~/bot-institut
+git pull
+```
+
+La nouvelle version est servie immédiatement. Si la cliente voit encore
+l'ancienne, c'est le cache de son navigateur : `Ctrl + F5`.
+
+### Points de vigilance
+
+- **Le service `presentation` est indépendant du bot.** Il peut tomber sans que
+  le bot s'arrête, et l'inverse. Une panne de la page n'a aucune conséquence sur
+  les conversations des clientes.
+- **Ne rien mettre d'autre dans `site/`** : tout ce qui s'y trouve est public.
+  La documentation interne reste dans `docs/`, qui n'est pas publié.
+- **La page n'est pas référencée** (`robots.txt` + balise `noindex`) : elle ne
+  remonte pas dans Google, mais le lien reste accessible à qui l'a. Ce n'est pas
+  un secret, c'est une page commerciale.
+
+---
+
+## Commandes utiles
+
+Toutes depuis `~/bot-institut` sur le serveur.
+
+**Mettre à jour le bot après un changement de code :**
+
+```bash
+cd ~/bot-institut
+curl -s https://automatisations-ia-w.fr/        # en_attente doit valoir 0
+git pull
+docker compose build && docker compose up -d
+docker compose logs -f bot
+```
+
+**Après un changement du `.env` seulement** (une clé, une durée) :
+
+```bash
+docker compose up -d
+```
+
+`up -d` recrée le conteneur avec les nouvelles variables mais **réutilise l'image
+existante**, donc le même code. Seul `build` recompile. Confondre les deux fait
+croire qu'un correctif ne marche pas.
+
+**Le bot est-il en vie ?**
+
+```bash
+curl -s https://automatisations-ia-w.fr/
+```
+
+`{"statut":"ok","en_attente":0}`. `en_attente` = les clientes dont le message est
+en cours de regroupement — doit valoir 0 avant tout redémarrage.
+
+**Quelles conversations le bot refuse-t-il de traiter, et pour combien de temps ?**
+
+```bash
+docker compose exec bot python -c "
+from app.base_donnees import ouvrir_base
+import time
+for r in ouvrir_base().execute('SELECT id_abonne, fin FROM verrous'):
+    print(r[0], '-> encore', round((r[1]-time.time())/60), 'minutes')
+"
+```
+
+Nombre **positif** = encore muet pour ce nombre de minutes. **Négatif** = verrou
+expiré, plus aucun blocage (la ligne traîne jusqu'au ménage quotidien). Aucune
+sortie = aucun verrou.
+
+**Lever tous les verrous** — en test uniquement :
+
+```bash
+docker compose exec bot python -c "
+from app.base_donnees import ouvrir_base
+b = ouvrir_base(); b.execute('DELETE FROM verrous'); b.commit(); print('verrous effaces')
+"
+```
+
+⚠️ Jamais en production : ça rend la parole au bot sur une conversation qu'un
+humain est peut-être en train de traiter.
+
+**Le conteneur exécute-t-il bien le dernier code ?**
+
+```bash
+git log --oneline -1                                   # ce qui est sur le disque
+docker compose exec bot grep -c "avec ses mots" app/generation_ia.py   # ce qui tourne
+```
+
+⚠️ `git pull` puis `docker compose up -d` **ne suffit pas** : le code est copié
+dans l'image au `build`. Sans `docker compose build`, le conteneur tourne
+l'ancien code avec le bon commit sur le disque.
+
+**Chercher une panne :**
+
+```bash
+docker compose logs --tail 80 bot | grep -i alerte || echo "AUCUNE ALERTE"
+```
+
+⚠️ Un `build` recrée le conteneur et **repart de logs vierges** : une absence
+d'alerte juste après un rebuild ne prouve rien.
+
+**Rappel : deux silences différents.** Un bot muet vient soit de **notre verrou**
+(commande ci-dessus), soit de la **pause ManyChat** (elle a écrit depuis l'Inbox —
+ManyChat n'appelle alors plus du tout le serveur, et rien n'apparaît dans nos
+logs). Les deux sont indépendants et ne se lèvent pas l'un l'autre.
 
 ---
 

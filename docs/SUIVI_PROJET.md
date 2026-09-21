@@ -3,23 +3,48 @@
 Journal de bord du projet : ce qui avance, ce qui est décidé, ce qui reste à
 trancher. À mettre à jour à chaque séance de travail.
 
-- `CLAUDE.md` = la spec et la vision d'ensemble (change rarement)
-- `SUIVI_PROJET.md` = ce fichier, l'état réel au jour le jour
-- `PRESENTATION_CLIENTE.md` = la matière pour le rendez-vous commercial
-- `presentation_cliente.html` = le support visuel montré à la cliente
-- `DEPLOIEMENT.md` = la procédure de déploiement, pas à pas
-- `FORMATION_MANYCHAT.md` = cours de référence sur ManyChat (triggers, steps, API, limites)
-- `TESTS_VALIDATION.md` = la liste de tests à rejouer après chaque déploiement
+Toute la documentation vit dans `docs/`, sauf `CLAUDE.md` et `README.md` qui
+restent à la racine du dépôt.
+
+- `CLAUDE.md` (racine) = la spec et la vision d'ensemble (change rarement)
+- `README.md` (racine) = présentation du dépôt et de son architecture
+- `docs/SUIVI_PROJET.md` = ce fichier, l'état réel au jour le jour
+- `docs/DEPLOIEMENT.md` = la procédure de déploiement et les commandes d'exploitation
+- `docs/TESTS_VALIDATION.md` = la liste de tests à rejouer après chaque déploiement
+- `docs/FORMATION_MANYCHAT.md` = cours de référence sur ManyChat (triggers, steps, API, limites)
+- `docs/PRESENTATION_CLIENTE.md` = la matière pour le rendez-vous commercial
+- `site/index.html` = le support visuel montré à la cliente, publié en ligne
+  sur `presentation.<DOMAIN>` (tout ce qui est dans `site/` est public)
+- `docs/MODULE_2.md` = la piste avatar vidéo (en observation, pas engagée)
 
 ---
 
-## État actuel — au 2026-09-18
+## État actuel — au 2026-09-21
 
 **La refonte asynchrone est déployée sur le serveur OVH depuis le 2026-09-18**
 (commit `b9c2bd1`), et vérifiée depuis l'extérieur : `GET /` renvoie
 `{"statut":"ok","en_attente":0}` sur https://automatisations-ia-w.fr, et le
 webhook appelé sans le secret est bien rejeté en 401. Le volume `donnees`
 (SQLite) a été créé au premier démarrage.
+
+🚨 **Configuration de test partiellement remise** (état constaté sur le serveur
+le 2026-09-19, capture du `.env` à l'appui) :
+
+| Où | État réel au 2026-09-19 | À faire |
+|---|---|---|
+| `.env` du serveur | `DUREE_VERROU_HEURES` **passé à 0.05 le soir du 19/09**, volontairement, pour pouvoir enchaîner les escalades pendant la démo | 🚨 **remettre à 24** avant toute mise en service sur le compte de la cliente |
+| ManyChat → Inbox Behavior | 30 minutes | **24 h** avant la mise en service |
+| ManyChat → Settings | `Asia/Tokyo` | **Europe/Paris** avant la mise en service |
+
+⚠️ **Le verrou à 24 h est incompatible avec une démo** : une seule escalade et la
+conversation est muette pour le reste de la présentation. À 3 min, on peut
+enchaîner les scénarios. L'inverse du réflexe habituel — à ne pas confondre.
+
+**Variables absentes du `.env` du serveur, sans conséquence** :
+`DELAI_REGROUPEMENT_SECONDES`, `HEURE_RESUME`, `DUREE_CONSERVATION_JOURS` et
+`CHEMIN_BASE_DONNEES` n'y figurent pas — le code applique ses valeurs par défaut,
+qui sont exactement celles qu'on veut (10 s, 21 h, 30 jours, volume Docker).
+`WEBHOOK_DISCORD` n'y figure pas non plus : **c'est la ligne à ajouter**.
 
 ✅ **La chaîne complète a tourné pour de vrai le 2026-09-18**, sur le compte de
 test : message Instagram → ManyChat → serveur → Claude → API ManyChat → réponse
@@ -29,15 +54,27 @@ application mobile), et le **verrou** : le bot se tait bien après avoir escalad
 
 **Trois choses bloquent encore une mise en production réelle :**
 
-1. **Validation incomplète.** Restent à jouer sur le compte de test : les messages
-   fragmentés (fenêtre de 10 s), les photos et vocaux, et les alertes et le résumé
-   quotidien Discord — le webhook n'existe toujours pas.
+1. **Validation presque complète.** Tout le pipeline est prouvé en conditions
+   réelles le 2026-09-18 : réponse simple, tarifs, horaires, mémoire, regroupement
+   de messages fragmentés, photo, garde-fou anti-troll, escalade par mot-clé avec
+   tag et notification (mail + push), verrou. **Restent** : le message vocal, et
+   surtout les alertes et le résumé quotidien Discord — le webhook n'existe
+   toujours pas, donc toute panne reste silencieuse.
 2. **La base de connaissances contient des données fictives.** Le fichier utilisé
    (`base_connaissances_test.json`, via `FICHIER_CONNAISSANCES`) décrit un institut
    inventé, « L'Écrin Beauté ». Les vraies infos de la cliente n'ont jamais été
    collectées ; `base_connaissances.json` est resté un modèle vide.
 3. **La période de validation (shadow mode)** promise dans la présentation n'existe
    pas encore dans le code.
+
+**Le support de présentation est prêt à être mis en ligne, mais ne l'est pas
+encore** (21/09). Il vit désormais dans `site/`, avec son service `presentation`
+dans le `docker-compose.yml`. Il manque l'enregistrement DNS `presentation` chez
+OVH et un `docker compose up -d presentation` sur le serveur. Tant que ce n'est
+pas fait, le seul moyen de le montrer reste de l'ouvrir en local.
+
+**Ce qui n'a pas bougé depuis le 2026-09-19** : l'état du bot lui-même, la
+configuration de test à remettre, et les trois points bloquants ci-dessus.
 
 ---
 
@@ -50,9 +87,9 @@ protéger les conversations escaladées.
 | # | Élément | Statut |
 |---|---|---|
 | 1 | Envoi asynchrone via l'API ManyChat (`sendContent` + tag via `addTagByName`) | ✅ **Validé en conditions réelles** (2026-09-18) |
-| 2 | Regroupement des messages, fenêtre de 10 s | Écrit, simulé en local |
+| 2 | Regroupement des messages, fenêtre de 10 s | ✅ **Validé en conditions réelles** (2026-09-18) : deux messages consécutifs, une seule réponse traitant les deux |
 | 3 | Compteur `en_attente` sur le `GET /` | ✅ **Vérifié sur le serveur déployé** (2026-09-18) |
-| 4 | Alerte Discord : envoi raté, appel Claude en échec, message sans identifiant | Écrit, simulé en local |
+| 4 | Alerte Discord : envoi raté, appel Claude en échec, message sans identifiant | Écrit ; ✅ **le mécanisme a prouvé son utilité** le 2026-09-18 (l'alerte `API key is invalid` a révélé la panne), mais **uniquement dans les logs** — le webhook Discord n'existe toujours pas |
 | 5 | Rotation des logs Docker (3 × 10 Mo) | Écrit |
 | 6 | Mémoire de conversation 10 → 40 messages | Écrit |
 | 7 | Verrou d'escalade : toute escalade, 24 h | ✅ **Validé en conditions réelles** (2026-09-18) : le bot se tait après escalade |
@@ -60,7 +97,7 @@ protéger les conversations escaladées.
 | 9 | Consigne rendez-vous : prestation + créneau avant d'escalader, jamais de question en escaladant | **Validé en local avec de vrais appels** (18/18) |
 | 10 | Mémoire des messages sans réponse du bot + consigne de reprise après verrou | **Validé** : simulation 29/29, vrai Claude 21/21 |
 | 11 | Transparence IA : persona « assistante virtuelle » + présentation fixe au 1ᵉʳ échange (`connaissances.message_presentation`) | **Validé en local** (2026-09-18, vrais appels) |
-| 12 | Photos, vocaux et fichiers : mention `[photo, message vocal ou fichier envoyé]` + consignes | **Comportement validé en local** ; ce que ManyChat envoie vraiment reste à confirmer sur le compte de test |
+| 12 | Photos, vocaux et fichiers : mention `[photo, message vocal ou fichier envoyé]` + consignes | ✅ **Validé en conditions réelles** (2026-09-18) : photo seule → « Je ne peux pas ouvrir les photos ou messages vocaux », sans escalade. Reste le message vocal |
 | 13 | Persistance SQLite (`app/base_donnees.py`) : mémoire, verrous et compteurs survivent à un redémarrage | **Validé** : 17/17 le 2026-09-18 (survie au redémarrage, coupe à 40, purges). Reste à vérifier que le volume Docker `donnees` est bien monté sur le serveur |
 | 14 | Résumé quotidien Discord (`app/resume_quotidien.py`, 21 h Paris) + purge des conversations de plus de 30 jours | Rédaction du résumé et purges **validées** (17/17) ; l'envoi réel sur Discord n'a jamais tourné (webhook pas encore créé) |
 
@@ -89,7 +126,7 @@ déploiement, lui, est fait (2026-09-18).
 | 2026-09-11 | **Alerte Discord plutôt que centralisation de logs** | En asynchrone un échec d'envoi est silencieux. Une notif qui arrive sur le téléphone bat une plateforme de logs qu'on oublie d'ouvrir |
 | 2026-09-11 | **ManyChat Pro obligatoire** (~29-39$/mois) | L'External Request démarre au plan Pro. Essential (~14$) est disqualifié malgré son prix. Coût fixe à répercuter dans l'abonnement facturé |
 | 2026-09-11 | **Un seul worker uvicorn**, à ne jamais changer | Le regroupement et la mémoire vivent en RAM dans un seul processus. Plusieurs workers = le bot répond deux fois, sans erreur visible |
-| 2026-09-11 | **Acceptation manuelle des demandes de message assumée** | Limite constatée avec ManyChat, sans contournement possible dans l'outil (via l'API Meta directe, ces messages arrivent bien au serveur — voir Contraintes). À présenter honnêtement à la cliente |
+| 2026-09-11 | ~~**Acceptation manuelle des demandes de message assumée**~~ — **annulée le 2026-09-19** | Le test réel montre que le bot répond à un non-abonné sans aucune acceptation. Il n'y a plus de limite à assumer ni à annoncer à la cliente |
 | 2026-09-17 | **Module 2 (avatar vidéo HeyGen) non proposé comme offre ferme** — présenté à la cliente comme une piste en observation | Tests menés par Wassim peu concluants : qualité vidéo insuffisante et coût plus élevé que prévu. L'estimation de `CLAUDE.md` (5-15$/mois d'API) n'est plus considérée comme fiable. À réévaluer de plus près avant tout engagement |
 | 2026-09-17 | **Modèle Claude : Sonnet 5** | ≈ 2 $/mois. Plus fin que Haiku sur le ton et le jugement d'escalade ; la contrainte de vitesse qui imposait Haiku disparaît avec l'asynchrone. Opus 5 écarté : réflexion plus longue, réponse trop tardive après les 10 s d'attente |
 | 2026-09-17 | **Verrou d'escalade : toute escalade, 24 h** | Après n'importe quelle escalade (mots-clés sensibles, rendez-vous, info manquante), le bot se tait 24 h sur la conversation. Choix prudent assumé : protège aussi le cas où elle répond depuis Instagram (pause ManyChat inopérante). Contrepartie acceptée : une cliente qui demande un rendez-vous n'a plus de réponse automatique pendant 24 h |
@@ -106,6 +143,11 @@ déploiement, lui, est fait (2026-09-18).
 | 2026-09-17 | **Résumé quotidien sur Discord à 21 h** (messages reçus, réponses, transmissions, échecs) + purge des conversations inactives de plus de 30 jours | Rend visible la panne silencieuse : « 0 message reçu » saute aux yeux, alors qu'une absence d'appel ne déclenche aucune erreur. La purge évite de garder des conversations indéfiniment |
 | 2026-09-18 | **Prestation absente de la fiche : réglage `prestations_liste_complete`** (false = le bot vérifie auprès de l'esthéticienne ; true = la liste fait foi et il répond non lui-même). La FAQ prime dans les deux cas | Constaté en test : le bot affirmait « nous ne proposons pas les extensions de cils » alors que rien dans la fiche ne le disait — une cliente renvoyée sans que personne ne le sache. Première tentative (liste `prestations_non_proposees`) abandonnée : impossible d'énumérer tout ce qu'un institut ne fait pas. Les cas récurrents vivent dans la FAQ, qui existait déjà |
 | 2026-09-18 | **Consignes de prompt : des principes, jamais des correspondances en dur** | Constaté en corrigeant l'escalade abusive : une première version listait les synonymes (« soin pour la peau » → « Soin du visage », « massage » → « Modelage »). Ça couvre les cas déjà rencontrés et rate le suivant. Remplacé par le principe (« une cliente décrit ce qu'elle veut avec ses mots, interprète avec bon sens »), validé 6/6 sur des formulations absentes du prompt — dont « un truc pour me détendre le dos » → Modelage, qui n'a aucun mot en commun. Règle générale : si on écrit une table de correspondances dans un prompt, c'est qu'on utilise l'IA comme un dictionnaire |
+| 2026-09-19 | **Une instance Docker par cliente** (un dossier, un `.env`, un volume, un sous-domaine), plutôt qu'un seul service multi-instituts | L'offre est du sur-mesure : deux instituts ne veulent pas la même chose. Le multi-tenant est fait pour des clientes identiques avec des données différentes — ce n'est pas le cas. Zéro refonte, isolation totale, déploiement indépendant. Contrepartie assumée : N déploiements à maintenir, et un risque de dérive des `.env` (cf. `DUREE_VERROU_HEURES=0.05`). **Ce qui se dédouble : le déploiement. Pas le dépôt** — un seul code, une seule image, les différences en configuration |
+| 2026-09-19 | **Pas d'optimisation de tokens : ni taille dans le prompt, ni prompt caching** | Mesuré : le prompt coûte 1,35 centime/message (~4 $/mois), et +150 tokens ≈ +0,03 $/mois. Tailler dans des consignes validées (18/18, 29/29, 21/21, 6/6) pour gagner des centimes est un mauvais échange. Le caching rapporterait ~1,20 $/mois pour un découpage du `system` en deux blocs : pas rentable en temps. À rouvrir seulement si le volume explose ou à plusieurs clientes. **Corollaire acté : la fiche peut monter jusqu'à ~11 Ko sans casser la promesse des 2 centimes — la remplir à fond ne coûte rien** |
+| 2026-09-19 | **Module 2 abandonné comme produit : plus d'automatisation vidéo par API.** Remplacé par de l'accompagnement — aider la cliente à créer son avatar et ses premières vidéos, inclus dans l'offre principale ; elle paie HeyGen en direct | Les tarifs Studio vérifiés le même jour montrent qu'Avatar V tient dans 29 $/mois pour 60 reels — soit bien plus que son rythme. L'automatisation n'apporterait donc **aucune économie**, seulement du confort, pour un tarif d'API jamais vérifié et un pipeline à maintenir. Annule et remplace la décision du 2026-09-17 (« piste en observation ») et la feuille de route Module 2 de `CLAUDE.md`. Bénéfice commercial assumé : être celui qui ne vend pas une ligne de plus — l'inverse exact du reproche fait à Agentova |
+| 2026-09-21 | **Le support de présentation est publié en ligne** (`site/`, servi par nginx sur `presentation.<DOMAIN>`) plutôt qu'envoyé en pièce jointe, PowerPoint ou PDF | La cliente l'ouvrira sur son téléphone : un lien marche partout, une pièce jointe `.html` est bloquée par Gmail et ne retrouve pas la vidéo de démo (lien relatif). Le PowerPoint a été écarté après examen : il aplatit les 7 conversations interactives en captures figées et perd la vidéo, c'est-à-dire exactement ce qui rend la page convaincante. Contrepartie : un enregistrement DNS à créer une fois |
+| 2026-09-21 | **Le support est servi par un service Docker distinct du bot**, sur son propre sous-domaine | C'est un actif commercial de Wassim, partagé entre tous les prospects, alors que chaque bot est une instance par cliente (décision du 19/09). Le loger dans le bot l'aurait dupliqué à chaque nouvelle cliente et lié sa mise à jour au redéploiement du bot. Dossier monté et non copié dans l'image : `git pull` suffit à mettre la page à jour, sans `build` ni redémarrage |
 | antérieur | Prise de rendez-vous réelle hors V1 | Le bot envoie un mot d'attente et escalade ; pas de connexion agenda |
 | antérieur | Escalade silencieuse par mots-clés | Sur les sujets sensibles, l'IA n'est jamais appelée |
 
@@ -153,21 +195,41 @@ Toutes vérifiées le 2026-09-11 sur la documentation officielle.
   étape. L'IA ne peut prendre le relais qu'au message suivant.
 - **Option « Any comment »** : le trigger peut se déclencher sur tous les
   commentaires, sans mot-clé. C'est ce réglage qu'il faut, pas les mots-clés.
+- ⚠️ **Default Reply : réglage `every time` / `once per 24 hours`.** Par défaut sur
+  **`once per 24 hours`** : le trigger ne part qu'une fois par contact et par jour.
+  Symptômes trompeurs — le message arrive dans l'Inbox, aucun `Automation ...
+  triggered`, compteur de runs figé, serveur jamais appelé, mais le `Test Request`
+  marche toujours (il court-circuite le déclencheur). **Il faut `every time`**,
+  sinon une cliente n'a de réponse qu'à son premier message de la journée.
+  Découvert le 2026-09-18 après une heure de fausses pistes.
 - **Plan gratuit** : 25 contacts actifs/mois, 4 automatisations, Dev Tools
   indisponibles.
 
 **Instagram / Meta**
 
-- **Les demandes de message ne déclenchent aucune automatisation ManyChat.** Tout
-  premier message d'une personne qui ne suit pas le compte y atterrit. Elle doit
-  accepter manuellement ; à partir de là le bot prend le relais.
-- **Aucun contournement dans ManyChat** ni dans les réglages Instagram.
-  ⚠️ Corrigé le 2026-09-17 : ce n'est **pas** un blocage de Meta en soi. Avec l'API
-  Instagram de Meta en direct, les messages des non-abonnés **arrivent bien** au
-  serveur (sans indication du dossier). Pouvoir y répondre automatiquement avant
-  acceptation : non vérifié. C'est ManyChat qui ne les exploite pas.
-- **Un compte pro n'élimine pas les demandes** : la boîte pro a trois onglets
-  (Principal / Général / Demandes), le troisième étant réservé aux non-abonnés.
+- ✅ **Un non-abonné obtient bien une réponse automatique** (constaté le
+  2026-09-19) : un compte n'ayant **jamais** interagi a écrit au compte de test,
+  son message **n'est pas allé dans « Demandes »**, et le bot a répondu seul.
+  Annule la contrainte notée le 2026-09-11 (« aucune automatisation ne s'y
+  déclenche »), qui venait de la documentation et non d'un essai.
+- ⚠️ **La cause exacte n'est PAS établie.** Deux pistes écartées :
+  - *le compte professionnel supprimerait les demandes* → non vérifié, et la
+    boîte pro a bien trois onglets (Principal / Général / Demandes) ;
+  - *un menu « Contrôles des messages » à trois valeurs (Discussions / Demandes /
+    Ne pas recevoir)* → **ce menu n'existe pas** dans les réglages web du compte
+    (capture du 2026-09-19). Le web n'y propose que « Qui peut vous envoyer des
+    invitations par message » : Tout le monde / Vos followers / Personne — un
+    réglage sur **qui a le droit d'écrire**, pas sur **où le message atterrit**.
+    Le compte de test est sur « Tout le monde ». Reste à regarder si l'app mobile
+    expose davantage d'options que le web.
+  ➡️ **Conséquence pratique, indépendante de la cause** : ne rien promettre à la
+  cliente sur ce point avant d'avoir **rejoué le test sur SON compte** (écrire
+  depuis un compte n'ayant jamais interagi et regarder si le bot répond). Le test
+  est fiable ; l'explication ne l'est pas encore.
+- 🔑 **Toggle « Autoriser l'accès aux messages »** (Instagram → Contrôles des
+  messages → *Outils connectés*) : s'il est désactivé, ManyChat peut être
+  parfaitement configuré et rester **totalement sourd** — aucun run, aucune
+  erreur. À vérifier en premier quand rien ne se déclenche.
 - **Pas de « Vu » sur une demande** tant qu'elle n'est pas acceptée.
 - **API ManyChat** : `POST https://api.manychat.com/fb/sending/sendContent`,
   header `Authorization: Bearer <token>`, corps `{subscriber_id (entier !), data}`
@@ -250,6 +312,12 @@ Toutes vérifiées le 2026-09-11 sur la documentation officielle.
 - **La fiche réelle sera plus grosse** que la fiche de test (4,3 Ko) : +10 Ko de
   fiche ≈ +4 500 tokens ≈ +0,9 centime par message. À surveiller : la présentation
   annonce « moins de 2 centimes par message ».
+  - **Budget de fiche qui en découle (calculé le 2026-09-19)** : à 1,35 centime
+    aujourd'hui, il reste ~0,65 centime de marge, soit **~7 Ko de fiche en plus**.
+    La vraie fiche peut donc monter jusqu'à **~11 Ko** (≈ 2,5× la fiche de test)
+    sans casser la promesse commerciale. Conclusion : **remplir la fiche à fond ne
+    coûte rien**. La vraie limite est la dilution (le modèle qui répond à côté),
+    pas le prix.
 - **Haiku 4.5 mesuré face à Sonnet 5** (2026-09-18, 14 scénarios joués sur les deux) :
   **0,51 centime par message contre 1,36**, soit 1,53 $/mois contre 4,08 à
   300 messages — trois fois moins cher (tokenizer plus économe *et* réponses plus
@@ -299,14 +367,28 @@ Toutes vérifiées le 2026-09-11 sur la documentation officielle.
   l'ancien tarif du VPS-1 d'avant la hausse. À surveiller au renouvellement :
   rien ne garantit que ce tarif soit conservé.
 
-**HeyGen — Module 2** (vérifié le 2026-09-17)
+**HeyGen — Module 2** (tarifs Studio vérifiés le 2026-09-19)
 
-- Abonnement web : Creator **29 $/mois** (24 $/mois en annuel), Pro **49 $/mois**.
-- API passée en **paiement à l'usage** en février 2026 : recharge minimum 5 $,
-  crédits valables 12 mois, pas d'abonnement obligatoire pour l'API.
-- Coût par seconde de vidéo : de **0,0167 $/s** (Digital Twin Avatar III, ≈ 1 $/min)
-  à **0,0667 $/s** (Avatar V, ≈ 4 $/min) ; jusqu'à 5 $/min en 4K. Le moteur le moins
-  cher n'est pas celui qui donne le meilleur rendu.
+- **Le Studio se paie en crédits**, pas en secondes. Abonnements : gratuit
+  (1 crédit/mois, 3 vidéos, 1 min max, 720p, filigrane, **1 jumeau numérique
+  personnalisé inclus, sans carte bancaire**), **Creator 29 $/mois (600 crédits,
+  1080p)**, Pro 49 $/mois (1 000 crédits, 4K), Business 149 $/mois (1 500).
+- **Consommation par moteur** : Avatar III = 3 crédits/min ; **Avatar IV et V =
+  20 crédits/min** (soit 1 crédit pour 3 secondes).
+- **Traduit en reels Avatar V** : 15 s = 5 crédits, 20 s ≈ 7, 30 s = 10. Donc
+  **60 reels de 30 s par mois sur la formule Creator**, soit ≈ **0,48 $ le reel**.
+- ✅ **Le besoin estimé de la cliente tient largement** : 3 à 8 vidéos/semaine
+  (12-32/mois à 30 s) = 120 à 320 crédits sur 600. Marge du simple au double.
+  **Contredit la crainte de `CLAUDE.md`** (« moteurs premium type Avatar IV/V »
+  jugés hors budget) : en Studio, Avatar V rentre dans 29 $/mois.
+- ⚠️ **Ces chiffres sont ceux du Studio (usage manuel), pas de l'API.** L'API,
+  nécessaire pour automatiser, est facturée à part et **le tarif d'Avatar V en API
+  n'est pas connu**. C'est LE chiffre à vérifier avant de promettre une
+  automatisation : l'estimation de 5-15 $/mois de `CLAUDE.md` portait sur le
+  moteur Digital Twin à 0,0167 $/s, qui est une autre gamme.
+- **Conséquence** : la voie manuelle est réellement viable pour elle. Le module 2
+  devient une vente de confort (« ne plus le refaire chaque semaine »), pas une
+  vente d'économie.
 
 ---
 
@@ -708,7 +790,11 @@ bloc à la prochaine séance — il ne reste que trois arbitrages à rendre en a
   - ⚠️ **Le dossier du serveur (`~/bot-institut`) n'était pas un dépôt git** : le
     code y avait été déposé à la main en juillet. `git pull` ne pouvait pas
     fonctionner. Converti en vrai clone sur place (`git init` + `remote add` +
-    `fetch` + `reset --hard origin/main`), après sauvegarde du dossier. `.env` et
+    `fetch` + `reset --hard origin/main`), après sauvegarde du dossier.
+    ⚠️ **`git init` crée une branche `master`** : le contenu est bon, mais le
+    `git pull` suivant échoue (« no tracking information »). Il faut finir par
+    `git branch -m master main` puis
+    `git branch --set-upstream-to=origin/main main`. `.env` et
     `donnees/` étant dans le `.gitignore`, ils ont survécu intacts.
   - **Le dépôt est privé** : le serveur y accède par une **clé de déploiement
     GitHub en lecture seule** (`~/.ssh/github_deploy`, déclarée dans
@@ -792,28 +878,245 @@ bloc à la prochaine séance — il ne reste que trois arbitrages à rendre en a
     webhook Discord.
   - Correction dans `generation_ia.py` : consigne d'interpréter la demande avant de
     conclure à une absence. **Validée 6/6 avec de vrais appels Claude.**
+- ⚠️ **La vraie cause des « escalades injustifiées » : la clé API Claude du serveur
+  était invalide** (`401 authentication_error: API key is invalid` — celle de
+  juillet, révoquée depuis). Chaque message partait donc en **repli**, et le repli
+  envoie le message d'escalade avec le tag. Remplacée par celle du `.env` local.
+  - ⚠️ **Deux pièges de diagnostic à retenir.** 1) Le message de repli et le message
+    d'escalade légitime sont **identiques** : rien dans la conversation ne permet de
+    distinguer « Claude a décidé de transmettre » de « Claude est mort ». 2) Un
+    `docker compose build` **recrée le conteneur et repart de logs vierges** : un
+    `grep alerte` revenu vide après un rebuild ne prouve donc rien. C'est cette
+    combinaison qui a fait chercher un défaut de jugement là où il n'y en avait pas.
+  - **Le correctif de prompt reste acquis** (interpréter une prestation décrite avec
+    d'autres mots ; validé 6/6 en local), mais il ne réglait pas le symptôme observé.
+- ✅ **Mémoire de conversation validée en conditions réelles** : le bot s'est appuyé
+  sur l'échange précédent pour répondre. La mémoire vivant en SQLite dans le volume
+  `donnees`, c'est aussi la persistance qui est prouvée.
+- ✅ **Test C1 (regroupement) réussi en conditions réelles.** Deux messages
+  consécutifs (« excusez moi pour la question déplacée » puis « qu'est-ce que vous
+  proposez dans votre salon ») → **une seule réponse** traitant les deux. ManyChat a
+  bien déclenché deux fois, c'est donc notre fenêtre de 10 s qui a fusionné. La
+  raison d'être de la refonte asynchrone est validée.
+- ✅ **Garde-fou anti-troll validé** : « vous aimer les pieds » n'a produit aucune
+  réponse ni notification (`repondre=false`), sans erreur dans les logs.
+- ⚠️ **À revérifier : l'ordre d'affichage des messages sur Instagram.** Dans la vue
+  **web** d'Instagram, les réponses envoyées par l'API apparaissent dans un ordre
+  inattendu ; dans ManyChat l'ordre est correct. Probable artefact d'affichage, mais
+  **à confirmer sur l'application mobile** — c'est elle que verront les clientes.
+- ✅ **Test photo réussi en conditions réelles** : une photo seule produit bien la
+  réponse « je ne peux pas l'ouvrir » avec demande de précision, sans escalade. Ce
+  que ManyChat transmet pour une photo n'est donc plus une hypothèse.
+- ✅ **Affichage vérifié sur l'application mobile Instagram** : ordre des messages
+  correct. Le désordre constaté était un artefact de la vue **web** uniquement.
+- ✅ **Tri des notifications réglé** (application mobile ManyChat) : « NEW MESSAGE →
+  Assigned to me / Unassigned » coupés, « ACTIONS → Notify admins » gardé. Sans ce
+  tri, une push partait à **chaque** message reçu — ce qui annulait tout l'intérêt
+  du produit. Documenté dans la formation et testé dans les deux sens
+  (`TESTS_VALIDATION.md`, section G bis).
+- ✅ **Chemin d'escalade validé de bout en bout** : « j'ai eu une réaction
+  allergique » → réponse immédiate (sans appel à l'IA, comme prévu sur mot-clé
+  sensible), tag `a_traiter_humain` posé, **notification reçue par mail et par
+  push**, tag retiré, conversation passée en *Open*, message de transmission
+  envoyé. Le tri des notifications fonctionne dans les deux sens.
 - ⚠️ **Fuseau horaire ManyChat toujours en `Asia/Tokyo`** — vérifié par script en
   fin de séance. Purement cosmétique (heures de l'Inbox décalées de 8 h), mais
   pénible au débogage.
 
+- **Séance terminée dans la nuit du 2026-09-18 au 19.** Bilan : le bot est déployé
+  et **fonctionne de bout en bout sur le compte de test**. Deux causes racines
+  trouvées après une longue série de fausses pistes — le réglage ManyChat
+  `once per 24 hours` et une **clé API Claude invalide** — dont aucune n'était dans
+  notre code. ⚠️ **Travail non commité** : tout ce qui a été écrit après le commit
+  `1554211` (suivi de la soirée, formation, tests, guide d'exploitation) n'est que
+  sur le PC de Wassim.
+
+- **Documentation rangée dans `docs/`** (2026-09-19, fin de séance) :
+  `SUIVI_PROJET.md`, `DEPLOIEMENT.md`, `TESTS_VALIDATION.md`,
+  `FORMATION_MANYCHAT.md`, `PRESENTATION_CLIENTE.md`, `presentation_cliente.html`
+  et `MODULE_2.md`. Restent à la racine `CLAUDE.md` (Claude Code le lit là) et
+  `README.md` (convention Git). Déplacements faits en `git mv`, donc l'historique
+  est conservé. Références mises à jour dans `CLAUDE.md`, `README.md` et l'en-tête
+  de ce fichier.
+
+### 2026-09-19
+
+- ✅ **Un non-abonné obtient une réponse automatique.** Un compte n'ayant
+  **jamais** interagi a écrit au compte de test : son message n'est pas allé
+  dans « Demandes » et le bot a répondu seul. La contrainte du 2026-09-11
+  (« aucune automatisation ne s'y déclenche ») venait de la documentation, pas
+  d'un essai — elle est fausse au moins sur ce compte. Décision du 2026-09-11
+  annulée ; `FORMATION_MANYCHAT.md`, `DEPLOIEMENT.md`, `TESTS_VALIDATION.md`,
+  `PRESENTATION_CLIENTE.md` et `presentation_cliente.html` corrigés.
+- ⚠️ **Fausse piste de ma part, corrigée le jour même** : j'avais écrit dans
+  quatre fichiers que la cause était un menu « Contrôles des messages » à trois
+  valeurs (Discussions / Demandes / Ne pas recevoir). **Ce menu n'existe pas**
+  côté web — capture à l'appui : Instagram n'y propose que « Qui peut vous
+  envoyer des invitations par message » (Tout le monde / Vos followers /
+  Personne), qui règle **qui peut écrire**, pas **où ça atterrit**. Tout a été
+  réécrit pour ne garder que le fait observé. **Cause toujours inconnue** :
+  reste à regarder si l'app mobile expose plus d'options que le web.
+- **À retenir pour la suite** : le test (écrire depuis un compte n'ayant jamais
+  interagi) est fiable et prend cinq minutes ; l'explication ne l'est pas. Donc
+  on teste sur le compte de la cliente au lieu de raisonner.
+- Trouvé au passage : le toggle **« Autoriser l'accès aux messages »** (Contrôles
+  des messages → Outils connectés). S'il est coupé, ManyChat est parfaitement
+  configuré et totalement sourd. Ajouté au tableau des pannes de `DEPLOIEMENT.md`.
+- **Le bloc « transparence » de la présentation cliente change de sujet.** La
+  limite des demandes de message n'existant plus, le support visuel annonce
+  désormais la vraie chose qu'elle doit savoir : quand elle répond elle-même,
+  le bot se tait 24 h sur cette conversation et plus rien n'arrive au serveur —
+  ce qui ressemble à une panne si on ne l'a pas prévenue.
+- **Multi-clientes** : décidé une instance Docker par institut (voir Décisions).
+  Mis de côté pour l'instant — priorité à la signature de la première.
+- **Optimisation des tokens écartée** (voir Décisions), et budget de fiche
+  calculé : ~11 Ko possibles sans casser la promesse des 2 centimes/message.
+
+- **Présentation cliente fixée au 2026-09-20.** Wassim estime avoir assez de
+  matière. Reste tranché ce soir ou jamais : démo sur la fiche fictive
+  (« L'Écrin Beauté ») ou sur ses vrais tarifs — son reproche à Agentova portait
+  précisément sur les démos génériques.
+
+- 🎥 **Module 2 abandonné comme produit** (voir Décisions) : plus d'automatisation
+  vidéo par API, remplacée par de l'accompagnement. Déclencheur : les tarifs
+  HeyGen Studio, vérifiés ce soir, montrent qu'Avatar V tient dans **29 $/mois
+  pour 60 reels** — bien au-delà de son rythme. Automatiser n'apporterait aucune
+  économie. `CLAUDE.md` porte un avertissement en tête du Module 2 ; la section
+  est conservée pour mémoire.
+- **Section vidéo du support entièrement refaite**, trois fois de suite au fil des
+  décisions : « piste à l'étude » → « testez vous-même » → **« testé pour vous,
+  et je vous aide à démarrer »**. Version finale : Wassim a testé HeyGen, le
+  résultat est bon, elle essaie de son côté (3 vidéos/mois gratuites, sans carte),
+  et il l'aide à créer son avatar — inclus dans l'accompagnement, sans marge.
+  Le bloc « coûts » a été corrigé en même temps : il annonçait encore une
+  facturation à la seconde, vestige du modèle API.
+- **Vidéo de démo intégrée au support** : `docs/demo-avatar.mp4` (16 s, 480×1040,
+  2,8 Mo). Le `.mov` d'origine était déjà en H.264 — remux sans réencodage, donc
+  sans perte, parce que Firefox refuse le conteneur QuickTime et Chrome l'avale
+  de façon inégale. Lecteur local, aucune dépendance au wifi du lieu.
+- **Déroulé minuté du rendez-vous** ajouté en tête de `PRESENTATION_CLIENTE.md` :
+  30 minutes, section par section, et **3 exemples à cliquer sur les 7** (prix,
+  sujet délicat, rendez-vous). Constat au passage : les 7 exemples sont un
+  sélecteur, pas une séquence — la longueur ne venait pas de là.
+- **Section « bénéfices » supprimée du support** (titre + tableau
+  Aujourd'hui/Avec l'assistante) : jugée encombrante pour ce qu'elle apportait.
+  Le support passe de 9 à 8 blocs. Le bloc « transparence » reste.
+- ⚠️ **Secrets exposés en clair** dans une capture du `.env` serveur (token
+  ManyChat, `SECRET_WEBHOOK`, clé Claude partielle). Rotation volontairement
+  repoussée après la présentation : changer `SECRET_WEBHOOK` oblige à le changer
+  aussi côté ManyChat, et bricoler ça la veille d'une démo est un risque inutile.
+### Séance du 2026-09-21 — durcissement du serveur (planifiée le 2026-09-19)
+
+Volontairement **après** la présentation du 20/09 : couper l'authentification par
+mot de passe ou redémarrer après un `apt upgrade` la veille d'un rendez-vous est
+le meilleur moyen d'arriver avec un serveur injoignable. À faire avec la console
+KVM d'OVH ouverte en filet de sécurité.
+
+1. Poser `~/.ssh/ovh_bot_instagram.pub` dans `authorized_keys`, vérifier que la
+   connexion par clé marche **avant** de couper `PasswordAuthentication`.
+2. Réparer `/etc/apt/apt.conf.d/51unattended-upgrades` (erreur de syntaxe ligne 2),
+   puis passer les 91 mises à jour en attente dont 80 de sécurité.
+3. Copier le `.env` du serveur dans un gestionnaire de mots de passe.
+4. Faire échouer le démarrage si `SECRET_WEBHOOK` est vide (`main.py`).
+5. Changer les secrets exposés le 19/09 (token ManyChat, `SECRET_WEBHOOK`, clé
+   Claude) — le `SECRET_WEBHOOK` se change aussi côté ManyChat.
+
+### 2026-09-21 — le support de présentation mis en ligne
+
+- **Point de départ** : « passe `presentation_cliente.html` en PowerPoint pour
+  pouvoir l'envoyer ». Examen fait avant de produire quoi que ce soit — le
+  PowerPoint a été écarté : les 7 scénarios en onglets et la vidéo de démo,
+  c'est-à-dire le cœur de l'argumentaire, ne survivent pas à la conversion.
+  Arbitrage retenu avec Wassim : **un lien sur son propre domaine**.
+- **`docs/presentation_cliente.html` devient `site/index.html`**, avec les deux
+  vidéos de démo et un `robots.txt`. Le dossier `site/` est désormais *la* chose
+  publiée : tout ce qu'on y met est public.
+- **Service `presentation` ajouté au `docker-compose.yml`** : `nginx:alpine`,
+  dossier monté en lecture seule, routé par Traefik sur `presentation.<DOMAIN>`
+  avec certificat Let's Encrypt automatique. `site/` et `docs/` ajoutés au
+  `.dockerignore` : inutile d'embarquer 6 Mo de vidéo dans l'image du bot.
+- 🐛 **Trois défauts réels trouvés et corrigés sur la page**, invisibles tant
+  qu'elle vivait comme artifact Claude :
+  - **Aucune enveloppe HTML** (ni `DOCTYPE`, ni `<meta charset>`, ni `viewport`).
+    L'artifact la fournissait ; servie en direct, les accents cassaient selon le
+    navigateur et la page s'affichait dézoomée sur téléphone. Enveloppe ajoutée.
+  - **Débordement horizontal sur téléphone** : mesuré à **845 px de large pour
+    un écran de 485** — la barre de chapitres et la liste de scénarios, toutes
+    deux en `overflow-x: auto`, imposaient leur largeur à la page entière
+    (piège du `min-width: auto` sur les éléments de flex et de grille).
+    `min-width: 0` posé aux trois endroits ; vérifié sans débordement de 345 px
+    à 1367 px.
+  - Balise `<source>` orpheline hors de tout `<video>`, résidu d'édition.
+- **Quatre coquilles corrigées** dans le texte montré à la cliente : « tout
+  depend », « Heygen », « videos », et un `·` isolé en fin de titre.
+- **Méthode de vérification** (réutilisable) : Chrome en `--headless` avec une
+  sonde JavaScript injectée qui compare `scrollWidth` et `clientWidth` et nomme
+  les éléments qui dépassent. Plus fiable que de regarder une capture — c'est
+  elle qui a trouvé les 845 px, invisibles à l'œil sur un écran d'ordinateur.
+- **`docs/DEPLOIEMENT.md`** : nouvelle section « Publier la présentation
+  cliente » (enregistrement DNS, première mise en ligne, mises à jour).
+- ⏳ **Pas encore en ligne** : l'enregistrement DNS `presentation` n'existe pas
+  et rien n'a été poussé sur le serveur. Voir « Prochaine séance ».
+
 ### Prochaine séance — à faire
 
-1. **Finir la validation sur le compte de test** : messages fragmentés (deux
-   messages à 2 s d'intervalle → **une seule** réponse), photo et message vocal
-   (vérifier ce que ManyChat envoie vraiment dans `last_input_text`)
-2. **Créer le webhook Discord** et le mettre dans `WEBHOOK_DISCORD` : sans lui,
-   tout échec est silencieux, et le résumé du soir n'a encore jamais tourné
-3. **Passer le compte ManyChat en `Europe/Paris`** (actuellement `Asia/Tokyo`)
-4. **Sécuriser l'accès SSH** : poser `~/.ssh/ovh_bot_instagram.pub` dans
+**📌 La présentation du 2026-09-20 a eu lieu mais n'a pas été débriefée ici.**
+Ce qui s'y est dit et décidé reste à consigner — c'est la seule partie du suivi
+qui ne dit pas la vérité aujourd'hui.
+
+**🔗 Mettre la présentation en ligne** (travail du 21/09, prêt mais pas déployé) :
+
+1. **Créer l'enregistrement DNS `presentation`** chez OVH (type `A`, cible =
+   l'IPv4 du VPS), attendre que `nslookup presentation.automatisations-ia-w.fr`
+   renvoie la bonne IP. À faire **avant** de démarrer le service : Let's Encrypt
+   bloque après 5 échecs par heure.
+2. Sur le serveur : `git pull` puis `docker compose up -d presentation`.
+3. Vérifier `https://presentation.automatisations-ia-w.fr/` en **200**, et
+   ouvrir la page **sur un vrai téléphone** — le rendu a été vérifié en
+   navigateur sans écran tactile, pas sur un appareil réel.
+
+Procédure détaillée : `docs/DEPLOIEMENT.md`, section « Publier la présentation
+cliente ».
+
+**Ensuite :**
+
+1. 🚨 **Sortir de la configuration de test** (voir « État actuel ») :
+   `DUREE_VERROU_HEURES` à **24**, Inbox Behavior à **24 h**, fuseau ManyChat en
+   **Europe/Paris**. Rien ne doit partir en production avant ça.
+2. **Comprendre pourquoi les demandes de message passent** : regarder les
+   réglages de messagerie dans l'**app mobile** (le web n'expose qu'un réglage
+   « qui peut écrire »). Et dans tous les cas, rejouer le test sur le compte de
+   la cliente avant de lui promettre quoi que ce soit là-dessus.
+3. **Commiter et pousser** le travail de la nuit du 18/09 (docs, formation, tests,
+   guide d'exploitation) — il n'existe que localement.
+4. **Créer le webhook Discord** et le mettre dans `WEBHOOK_DISCORD`. C'est devenu
+   la priorité technique : la panne de la clé API était écrite dans les logs depuis
+   le début de la soirée et personne ne l'a vue. Puis jouer H1 et H2.
+5. **Finir la liste de tests** : le message vocal (F2) est le seul cas jamais joué.
+6. **Trancher : différencier le message de repli du message d'escalade.** Aujourd'hui
+   ils sont identiques, donc « Claude est en panne » et « Claude transmet » se
+   ressemblent trait pour trait dans la conversation. Ça a coûté une heure cette
+   nuit ; chez la cliente, ça coûterait des jours.
+7. **Sécuriser l'accès SSH** : poser `~/.ssh/ovh_bot_instagram.pub` dans
    `authorized_keys`, puis couper l'authentification par mot de passe (54 162
-   tentatives ratées enregistrées sur le serveur)
-5. **Réparer `apt`** : `/etc/apt/apt.conf.d/51unattended-upgrades` a une erreur de
-   syntaxe, plus aucune mise à jour de sécurité ne passe (91 en attente)
-6. **Prévoir l'échéance du trial ManyChat Pro** avant qu'elle ne reproduise la
-   panne de deux mois
-7. **Figer les versions dans `requirements.txt`**
-8. Collecter les vraies infos de la cliente pour la base de connaissances
-9. Construire la période de validation (shadow mode) promise dans la présentation
-10. Tester les tentatives de manipulation du prompt
-11. Faire relire la phrase de présentation de l'assistante par un professionnel du
-   droit
+   tentatives ratées enregistrées).
+8. **Réparer `apt`** : `/etc/apt/apt.conf.d/51unattended-upgrades` a une erreur de
+   syntaxe, plus aucune mise à jour de sécurité ne passe (91 en attente).
+9. **Prévoir l'échéance du trial ManyChat Pro** — c'est la cause la plus probable
+   des deux mois de panne précédents, et le nouveau compte est dans la même
+   situation.
+10. **Décider de `Skip story replies`** dans le Default Reply : aujourd'hui les
+   réponses aux stories déclenchent le bot, et beaucoup ne sont que des emojis.
+11. **Mettre le `.env` du serveur à l'abri** (gestionnaire de mots de passe) :
+    c'est la seule chose du projet qui n'existe ni dans Git ni ailleurs. Tout le
+    reste se reconstruit depuis le dépôt.
+12. **Refuser de démarrer si `SECRET_WEBHOOK` est vide** (`main.py`) : aujourd'hui
+    la vérification du secret est simplement *sautée* quand la variable manque —
+    une faute de frappe dans le `.env` ouvrirait le webhook à tout le monde sans
+    le moindre signe.
+13. **Figer les versions dans `requirements.txt`**.
+14. Collecter les vraies infos de la cliente pour la base de connaissances.
+15. Construire la période de validation (shadow mode) promise dans la présentation.
+16. Tester les tentatives de manipulation du prompt.
+17. Faire relire la phrase de présentation de l'assistante par un professionnel du
+   droit.
