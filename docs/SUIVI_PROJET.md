@@ -1264,6 +1264,57 @@ d'uptime) : on sait désormais qu'il revient proprement tout seul.
   secret ne traîne en clair, ni sur le PC ni sur le serveur — seul le `.env` du
   serveur en contient, en `600`.
 
+### 2026-09-21 (soir) — test de bout en bout et coût mesuré
+
+Rejoué le vrai code (vrai prompt, vraie fiche, vrais appels Claude) avec un
+espion sur `messages.create` pour relever `usage` à chaque tour. **Tarifs
+Sonnet 5 vérifiés à la source : 2 $/M tokens en entrée, 10 $/M en sortie.**
+
+**Coût réel mesuré : 1,40 centime $ par message.** Une conversation type de
+4 messages coûte **5,6 centimes $**. Moyenne sur 10 appels réels (une
+conversation suivie + 6 cas limites) : 1,35 à 1,46 centime, très stable.
+
+| | |
+|---|---|
+| Entrée | ~6 260 tokens → 1,25 centime — **89 % du coût** |
+| Sortie | ~150 tokens → 0,15 centime — 11 % |
+| 300 messages/mois | **4,21 $/mois** |
+| 1 000 messages/mois | 14,02 $/mois |
+
+✅ **La promesse « ≈ 2 centimes / message » de la page en ligne est tenue**, avec
+30 % de marge.
+
+💡 **Le coût ne grandit quasiment pas avec la conversation** : 6 263 tokens au
+premier message, 6 466 au quatrième, soit **+3 % sur 4 tours**. C'est le prompt
+système qui domine, pas l'historique. Une longue conversation ne coûte donc pas
+plus cher par message qu'une courte — contre-intuitif, et rassurant.
+
+💡 **Les sujets sensibles coûtent zéro** : l'escalade par mot-clé n'appelle
+jamais Claude (vérifié sur une réclamation).
+
+**Comportements validés en vrai**, en une conversation suivie : tarifs lus dans
+la fiche, « le premier » compris en contexte, horaires du samedi, et au 4ᵉ tour
+**la prestation et le créneau recueillis AVANT d'escalader** (le correctif du
+17/09 fonctionne). Cas limites : remise refusée poliment sans escalade ;
+prestation absente → ne dit pas « non », vérifie auprès de Julie ; photo → dit
+qu'il ne peut pas l'ouvrir et demande du texte ; grossesse → escalade ;
+« un truc pour me détendre le dos » → **Modelage relaxant**, alors qu'aucun mot
+n'est commun (le correctif du 19/09 fonctionne aussi).
+
+⚠️ **Une observation, pas un bug** : sur « t'es qu'un robot pourri lol », le
+garde-fou anti-troll ne s'est pas déclenché (`repondre=True`). La réponse était
+bonne et dans le ton — mais le garde-fou est donc plus étroit que ce que le
+suivi laissait croire.
+
+📊 **Le prompt caching rapporterait plus que la décision du 19/09 ne l'estimait**,
+sans la renverser. Mesuré : sur une conversation de 4 messages, le cache ferait
+tomber 5,6 centimes à 2,5 centimes (**−55 %**), soit **~2,30 $/mois** sur 300
+messages, et non ~1,20 $. Les tours d'une même conversation s'enchaînent en
+quelques minutes, donc ils tombent dans la fenêtre de cache de 5 minutes — ce
+que l'estimation d'origine ne prenait pas en compte. Reste que 2 $/mois pour une
+cliente ne justifie pas la complexité : **décision inchangée, à rouvrir à
+plusieurs clientes**, où l'économie se multiplie sans que le travail change.
+
 ### Prochaine séance — à faire
 
 **📌 La présentation du 2026-09-20 a eu lieu mais n'a pas été débriefée ici.**
