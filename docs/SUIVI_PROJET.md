@@ -67,14 +67,22 @@ application mobile), et le **verrou** : le bot se tait bien après avoir escalad
 3. **La période de validation (shadow mode)** promise dans la présentation n'existe
    pas encore dans le code.
 
-**Le support de présentation est prêt à être mis en ligne, mais ne l'est pas
-encore** (21/09). Il vit désormais dans `site/`, avec son service `presentation`
-dans le `docker-compose.yml`. Il manque l'enregistrement DNS `presentation` chez
-OVH et un `docker compose up -d presentation` sur le serveur. Tant que ce n'est
-pas fait, le seul moyen de le montrer reste de l'ouvrir en local.
+✅ **Le support de présentation est en ligne depuis le 2026-09-21** sur
+**https://presentation.automatisations-ia-w.fr** — vérifié depuis l'extérieur :
+page en `200`, vidéo de démo servie en `video/mp4` (2,8 Mo), `robots.txt` en
+place, redirection HTTP→HTTPS en `301`, certificat Let's Encrypt valide jusqu'au
+2026-12-20. C'est **le lien à envoyer aux prospects**.
 
-**Ce qui n'a pas bougé depuis le 2026-09-19** : l'état du bot lui-même, la
-configuration de test à remettre, et les trois points bloquants ci-dessus.
+✅ **Le serveur est repassé en `build` le 2026-09-21** (commit `16f0aa2`) : il
+tourne donc enfin avec le **correctif d'escalade abusive** de `generation_ia.py`,
+commité le 19/09 mais jamais déployé jusque-là — le serveur était resté sur la
+version du 18/09. ⚠️ Non reconfirmé par le `grep` documenté ; à vérifier au
+prochain accès au serveur :
+`docker compose exec bot grep -c "avec ses mots" app/generation_ia.py` doit
+renvoyer `1`.
+
+**Ce qui n'a pas bougé depuis le 2026-09-19** : la configuration de test à
+remettre, et les trois points bloquants ci-dessus.
 
 ---
 
@@ -1055,8 +1063,18 @@ KVM d'OVH ouverte en filet de sécurité.
   elle qui a trouvé les 845 px, invisibles à l'œil sur un écran d'ordinateur.
 - **`docs/DEPLOIEMENT.md`** : nouvelle section « Publier la présentation
   cliente » (enregistrement DNS, première mise en ligne, mises à jour).
-- ⏳ **Pas encore en ligne** : l'enregistrement DNS `presentation` n'existe pas
-  et rien n'a été poussé sur le serveur. Voir « Prochaine séance ».
+- ✅ **Mis en ligne le soir même.** Enregistrement DNS `A` `presentation` créé
+  chez OVH vers l'IPv4 du VPS, propagé immédiatement. Puis sur le serveur :
+  `git pull`, `docker compose build`, `docker compose up -d`. Vérifié depuis
+  l'extérieur : page en `200`, vidéo servie, certificat Let's Encrypt valide,
+  redirection HTTP→HTTPS, rendu téléphone conforme, et le bot toujours en
+  `{"statut":"ok","en_attente":0}`.
+- 🎁 **Effet de bord utile** : le `build` de ce déploiement a enfin embarqué le
+  **correctif d'escalade abusive** du 19/09, qui n'était jamais parti sur le
+  serveur. Rappel de la règle déjà écrite dans `DEPLOIEMENT.md` : `git pull` +
+  `up -d` ne suffit pas, le code est copié dans l'image au `build`.
+- ⏳ **Jamais ouvert sur un vrai téléphone** : tout a été vérifié en navigateur
+  headless, écran tactile exclu.
 
 ### Prochaine séance — à faire
 
@@ -1064,19 +1082,13 @@ KVM d'OVH ouverte en filet de sécurité.
 Ce qui s'y est dit et décidé reste à consigner — c'est la seule partie du suivi
 qui ne dit pas la vérité aujourd'hui.
 
-**🔗 Mettre la présentation en ligne** (travail du 21/09, prêt mais pas déployé) :
+**🔗 Présentation en ligne le 2026-09-21** — il ne reste que deux vérifications,
+courtes :
 
-1. **Créer l'enregistrement DNS `presentation`** chez OVH (type `A`, cible =
-   l'IPv4 du VPS), attendre que `nslookup presentation.automatisations-ia-w.fr`
-   renvoie la bonne IP. À faire **avant** de démarrer le service : Let's Encrypt
-   bloque après 5 échecs par heure.
-2. Sur le serveur : `git pull` puis `docker compose up -d presentation`.
-3. Vérifier `https://presentation.automatisations-ia-w.fr/` en **200**, et
-   ouvrir la page **sur un vrai téléphone** — le rendu a été vérifié en
-   navigateur sans écran tactile, pas sur un appareil réel.
-
-Procédure détaillée : `docs/DEPLOIEMENT.md`, section « Publier la présentation
-cliente ».
+- **Ouvrir la page sur un vrai téléphone.** Tout a été vérifié en navigateur
+  headless : le rendu est bon, mais aucun écran tactile n'a été touché.
+- **Confirmer que le correctif d'escalade tourne** :
+  `docker compose exec bot grep -c "avec ses mots" app/generation_ia.py` → `1`.
 
 **Ensuite :**
 
@@ -1087,36 +1099,34 @@ cliente ».
    réglages de messagerie dans l'**app mobile** (le web n'expose qu'un réglage
    « qui peut écrire »). Et dans tous les cas, rejouer le test sur le compte de
    la cliente avant de lui promettre quoi que ce soit là-dessus.
-3. **Commiter et pousser** le travail de la nuit du 18/09 (docs, formation, tests,
-   guide d'exploitation) — il n'existe que localement.
-4. **Créer le webhook Discord** et le mettre dans `WEBHOOK_DISCORD`. C'est devenu
+3. **Créer le webhook Discord** et le mettre dans `WEBHOOK_DISCORD`. C'est devenu
    la priorité technique : la panne de la clé API était écrite dans les logs depuis
    le début de la soirée et personne ne l'a vue. Puis jouer H1 et H2.
-5. **Finir la liste de tests** : le message vocal (F2) est le seul cas jamais joué.
-6. **Trancher : différencier le message de repli du message d'escalade.** Aujourd'hui
+4. **Finir la liste de tests** : le message vocal (F2) est le seul cas jamais joué.
+5. **Trancher : différencier le message de repli du message d'escalade.** Aujourd'hui
    ils sont identiques, donc « Claude est en panne » et « Claude transmet » se
    ressemblent trait pour trait dans la conversation. Ça a coûté une heure cette
    nuit ; chez la cliente, ça coûterait des jours.
-7. **Sécuriser l'accès SSH** : poser `~/.ssh/ovh_bot_instagram.pub` dans
+6. **Sécuriser l'accès SSH** : poser `~/.ssh/ovh_bot_instagram.pub` dans
    `authorized_keys`, puis couper l'authentification par mot de passe (54 162
    tentatives ratées enregistrées).
-8. **Réparer `apt`** : `/etc/apt/apt.conf.d/51unattended-upgrades` a une erreur de
+7. **Réparer `apt`** : `/etc/apt/apt.conf.d/51unattended-upgrades` a une erreur de
    syntaxe, plus aucune mise à jour de sécurité ne passe (91 en attente).
-9. **Prévoir l'échéance du trial ManyChat Pro** — c'est la cause la plus probable
+8. **Prévoir l'échéance du trial ManyChat Pro** — c'est la cause la plus probable
    des deux mois de panne précédents, et le nouveau compte est dans la même
    situation.
-10. **Décider de `Skip story replies`** dans le Default Reply : aujourd'hui les
+9. **Décider de `Skip story replies`** dans le Default Reply : aujourd'hui les
    réponses aux stories déclenchent le bot, et beaucoup ne sont que des emojis.
-11. **Mettre le `.env` du serveur à l'abri** (gestionnaire de mots de passe) :
+10. **Mettre le `.env` du serveur à l'abri** (gestionnaire de mots de passe) :
     c'est la seule chose du projet qui n'existe ni dans Git ni ailleurs. Tout le
     reste se reconstruit depuis le dépôt.
-12. **Refuser de démarrer si `SECRET_WEBHOOK` est vide** (`main.py`) : aujourd'hui
+11. **Refuser de démarrer si `SECRET_WEBHOOK` est vide** (`main.py`) : aujourd'hui
     la vérification du secret est simplement *sautée* quand la variable manque —
     une faute de frappe dans le `.env` ouvrirait le webhook à tout le monde sans
     le moindre signe.
-13. **Figer les versions dans `requirements.txt`**.
-14. Collecter les vraies infos de la cliente pour la base de connaissances.
-15. Construire la période de validation (shadow mode) promise dans la présentation.
-16. Tester les tentatives de manipulation du prompt.
-17. Faire relire la phrase de présentation de l'assistante par un professionnel du
+12. **Figer les versions dans `requirements.txt`**.
+13. Collecter les vraies infos de la cliente pour la base de connaissances.
+14. Construire la période de validation (shadow mode) promise dans la présentation.
+15. Tester les tentatives de manipulation du prompt.
+16. Faire relire la phrase de présentation de l'assistante par un professionnel du
    droit.
