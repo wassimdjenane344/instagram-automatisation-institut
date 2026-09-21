@@ -25,6 +25,16 @@ def envoyer_sur_discord(texte: str) -> None:
         return
     try:
         # Discord refuse les messages de plus de 2000 caractères.
-        httpx.post(url, json={"content": f"[Bot Instagram] {texte}"[:2000]}, timeout=10)
+        reponse = httpx.post(url, json={"content": f"[Bot Instagram] {texte}"[:2000]}, timeout=10)
     except httpx.HTTPError as erreur:
         print(f"[discord] Impossible de joindre Discord : {erreur}")
+        return
+
+    # httpx ne lève rien sur un 4xx : sans ce contrôle, un webhook supprimé ou
+    # mal recopié échouerait en silence — soit exactement la panne invisible que
+    # ces alertes existent pour éviter.
+    if reponse.status_code >= 400:
+        print(
+            f"[discord] Discord a refusé le message ({reponse.status_code}) : "
+            f"vérifier WEBHOOK_DISCORD dans le .env."
+        )

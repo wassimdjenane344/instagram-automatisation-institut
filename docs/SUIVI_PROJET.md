@@ -1200,6 +1200,39 @@ d'uptime) : on sait désormais qu'il revient proprement tout seul.
   `build` n'est pas lancé, **le conteneur tourne encore l'ancien code** — rappel
   de la règle : le code est copié dans l'image au `build`, pas au `pull`.
 
+### 2026-09-21 (fin de séance) — rotation des secrets et noyau
+
+- ✅ **`dist-upgrade` passé et serveur redémarré.** Noyau **5.15.0-191** en
+  service (était 173), **0 mise à jour restante**, cette fois pour de bon.
+- ✅ **Les trois secrets exposés le 19/09 sont remplacés et en service** : clé
+  Claude, token ManyChat, `SECRET_WEBHOOK`. Méthode retenue, à réutiliser :
+  écrire les nouvelles valeurs dans le `.env` **à l'avance** — elles n'ont aucun
+  effet tant que le conteneur n'est pas recréé — puis faire basculer les trois
+  d'un coup au `docker compose up -d`. La seule coupure est la fenêtre entre le
+  changement du header dans ManyChat et ce `up -d`.
+- ✅ **Vérifié en conditions réelles** : webhook avec le **nouveau** secret →
+  `200`, avec l'**ancien** → `401`, sans secret → `401`. Le conteneur porte bien
+  le nouveau token ManyChat, et la nouvelle clé Claude répond depuis le serveur
+  (`200`, Sonnet 5). Le nouveau code tourne (`compare_digest` présent dans
+  l'image).
+- **Les deux nouveaux secrets ont été validés contre leur API avant d'être
+  posés** : clé Claude sur `/v1/messages`, token ManyChat sur `page/getInfo`.
+  Découvrir un secret invalide après un redémarrage coûte bien plus cher.
+- 🐛 **Défaut trouvé dans `alerte_discord.py`** : `httpx.post` ne lève rien sur
+  un statut 4xx, il ne lève que sur une erreur réseau. Un webhook Discord
+  supprimé ou mal recopié échouait donc **en silence** — la panne invisible que
+  ces alertes existent précisément pour éviter. Le statut est désormais contrôlé
+  et signalé. Testé (webhook bidon → message visible, pas de webhook → silence).
+  ⏳ **Pas encore déployé.**
+- ⏳ **L'alerte Discord a été envoyée** (appel de test sans `id_abonne`), mais
+  **personne n'a encore confirmé l'avoir vue arriver** dans le salon. C'est la
+  dernière inconnue de la chaîne de supervision.
+- 🚨 **Fuseau ManyChat toujours `Asia/Tokyo`**, confirmé par l'appel
+  `page/getInfo` (page « Rida Erwan »). À repasser en `Europe/Paris` avant la
+  mise en service.
+- **Sauvegarde `~/bot-institut/.env.avant-rotation`** laissée sur le serveur en
+  `600`, à supprimer une fois l'ancienne clé Claude révoquée.
+
 ### Prochaine séance — à faire
 
 **📌 La présentation du 2026-09-20 a eu lieu mais n'a pas été débriefée ici.**
