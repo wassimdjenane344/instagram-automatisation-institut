@@ -1167,6 +1167,25 @@ en échec, page et bot en ligne, webhook sans secret toujours rejeté en `401`.
 C'était aussi le premier redémarrage vérifié de ce serveur (8 semaines
 d'uptime) : on sait désormais qu'il revient proprement tout seul.
 
+### 2026-09-21 (fin) — secrets et nettoyage
+
+- **`MDP OVh=` retiré du `.env` du PC.** Le mot de passe du compte OVH — celui
+  qui contrôle le serveur *et* le domaine — était en clair dans le fichier posé
+  à côté du code. Sorti vers `~/A_METTRE_DANS_LE_GESTIONNAIRE_DE_MDP.txt` plutôt
+  que supprimé sec : le perdre aurait coûté l'accès au compte. **À coller dans le
+  gestionnaire puis à supprimer.** Effet de bord : `python-dotenv` ne se plaint
+  plus à chaque démarrage (le nom contenait un espace, il ne savait pas le lire).
+- **Nouveau `SECRET_WEBHOOK` généré** (64 caractères), dans
+  `~/NOUVEAU_SECRET_WEBHOOK.txt`. Écrit dans un fichier et non affiché, pour ne
+  pas le laisser dans un historique de conversation. Remplace celui exposé en
+  capture d'écran le 19/09. ⏳ **Pas encore appliqué** : il doit changer des deux
+  côtés à la suite (ManyChat *et* `.env` du serveur), sinon ManyChat se prend
+  des `401`.
+- ⏳ **`main.py` récupéré sur le serveur (`git pull` fait) mais pas construit** :
+  `docker compose build` a été refusé par le garde-fou de l'outil. Tant que le
+  `build` n'est pas lancé, **le conteneur tourne encore l'ancien code** — rappel
+  de la règle : le code est copié dans l'image au `build`, pas au `pull`.
+
 ### Prochaine séance — à faire
 
 **📌 La présentation du 2026-09-20 a eu lieu mais n'a pas été débriefée ici.**
