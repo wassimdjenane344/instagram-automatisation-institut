@@ -70,8 +70,13 @@ application mobile), et le **verrou** : le bot se tait bien après avoir escalad
    (`base_connaissances_test.json`, via `FICHIER_CONNAISSANCES`) décrit un institut
    inventé, « L'Écrin Beauté ». Les vraies infos de la cliente n'ont jamais été
    collectées ; `base_connaissances.json` est resté un modèle vide.
-3. **La période de validation (shadow mode)** promise dans la présentation n'existe
-   pas encore dans le code.
+3. **La période de validation (shadow mode) est promise sur la page en ligne et
+   n'existe pas dans le code.** ⚠️ **Écart connu et assumé** depuis le 2026-09-21
+   (voir « Décisions prises »), pas un oubli. Deux phrases l'engagent, dont
+   `site/index.html` **ligne 822**, sur la dernière slide : « Vous voyez les
+   réponses **avant qu'elles partent**, vous validez, et vous décidez quand passer
+   en automatique. » Si la cliente le relève, c'est à construire — la conception
+   est prête (voir la décision).
 
 ✅ **Le support de présentation est en ligne depuis le 2026-09-21** sur
 **https://presentation.automatisations-ia-w.fr** — vérifié depuis l'extérieur :
@@ -160,6 +165,7 @@ déploiement, lui, est fait (2026-09-18).
 | 2026-09-19 | **Module 2 abandonné comme produit : plus d'automatisation vidéo par API.** Remplacé par de l'accompagnement — aider la cliente à créer son avatar et ses premières vidéos, inclus dans l'offre principale ; elle paie HeyGen en direct | Les tarifs Studio vérifiés le même jour montrent qu'Avatar V tient dans 29 $/mois pour 60 reels — soit bien plus que son rythme. L'automatisation n'apporterait donc **aucune économie**, seulement du confort, pour un tarif d'API jamais vérifié et un pipeline à maintenir. Annule et remplace la décision du 2026-09-17 (« piste en observation ») et la feuille de route Module 2 de `CLAUDE.md`. Bénéfice commercial assumé : être celui qui ne vend pas une ligne de plus — l'inverse exact du reproche fait à Agentova |
 | 2026-09-21 | **Le support de présentation est publié en ligne** (`site/`, servi par nginx sur `presentation.<DOMAIN>`) plutôt qu'envoyé en pièce jointe, PowerPoint ou PDF | La cliente l'ouvrira sur son téléphone : un lien marche partout, une pièce jointe `.html` est bloquée par Gmail et ne retrouve pas la vidéo de démo (lien relatif). Le PowerPoint a été écarté après examen : il aplatit les 7 conversations interactives en captures figées et perd la vidéo, c'est-à-dire exactement ce qui rend la page convaincante. Contrepartie : un enregistrement DNS à créer une fois |
 | 2026-09-21 | **Le support est servi par un service Docker distinct du bot**, sur son propre sous-domaine | C'est un actif commercial de Wassim, partagé entre tous les prospects, alors que chaque bot est une instance par cliente (décision du 19/09). Le loger dans le bot l'aurait dupliqué à chaque nouvelle cliente et lié sa mise à jour au redéploiement du bot. Dossier monté et non copié dans l'image : `git pull` suffit à mettre la page à jour, sans `build` ni redémarrage |
+| 2026-09-21 | **Shadow mode non construit pour la première cliente**, malgré la promesse écrite sur la page en ligne. Le texte n'est pas corrigé non plus | Choix de Wassim, assumé. La promesse n'a jamais été faite à l'oral et la cliente n'a pas relevé le passage. Construire la fonctionnalité maintenant retarderait la mise en service pour un besoin qu'elle n'a pas exprimé ; corriger la phrase affaiblirait un argument qui rassure. Contrepartie acceptée : si elle lit la dernière slide et demande à valider avant envoi, il faudra le construire — d'où la conception gardée prête. Pour les clientes suivantes, ça devient un argument de vente à part entière plutôt qu'une dette |
 | antérieur | Prise de rendez-vous réelle hors V1 | Le bot envoie un mot d'attente et escalade ; pas de connexion agenda |
 | antérieur | Escalade silencieuse par mots-clés | Sur les sujets sensibles, l'IA n'est jamais appelée |
 
@@ -1288,7 +1294,12 @@ courtes :
     21/09 dans `main.py`. ⏳ **Reste à déployer** (`docker compose build && up -d`).
 12. **Figer les versions dans `requirements.txt`**.
 13. Collecter les vraies infos de la cliente pour la base de connaissances.
-14. Construire la période de validation (shadow mode) promise dans la présentation.
+14. **Shadow mode : à construire seulement si la cliente le demande** (décidé le
+    2026-09-21). Conception retenue, ~20 lignes : un `MODE_VALIDATION=true` dans
+    le `.env` ; quand il est actif, au lieu d'appeler l'API ManyChat, le bot poste
+    le brouillon sur Discord (nom de la cliente, son message, la réponse proposée)
+    et l'esthéticienne répond elle-même depuis ManyChat. Aucune interface à
+    construire : on réutilise le canal Discord validé le 21/09.
 15. Tester les tentatives de manipulation du prompt.
 16. Faire relire la phrase de présentation de l'assistante par un professionnel du
    droit.
