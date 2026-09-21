@@ -62,10 +62,10 @@ application mobile), et le **verrou** : le bot se tait bien après avoir escalad
    de messages fragmentés, photo, garde-fou anti-troll, escalade par mot-clé avec
    tag et notification (mail + push), verrou. ✅ **L'alerte Discord est prouvée en
    conditions réelles le 2026-09-21** : une alerte de test est arrivée dans le
-   salon, capture à l'appui. Une panne n'est donc plus silencieuse. **Restent** :
-   le message vocal, et le **résumé quotidien** de 21 h, jamais vu partir (le
-   conteneur résout bien `Europe/Paris`, vérifié le 21/09 — il reste à constater
-   un envoi réel).
+   salon, capture à l'appui. ✅ **Le résumé quotidien de 21 h est validé le même
+   jour** : les résumés du 19/09 et du 20/09 ont bien été reçus. Une panne n'est
+   donc plus silencieuse, ni au moment où elle arrive ni le soir même.
+   **Reste** : le message vocal, seul cas de la liste de tests jamais joué.
 2. **La base de connaissances contient des données fictives.** Le fichier utilisé
    (`base_connaissances_test.json`, via `FICHIER_CONNAISSANCES`) décrit un institut
    inventé, « L'Écrin Beauté ». Les vraies infos de la cliente n'ont jamais été
@@ -1227,12 +1227,21 @@ d'uptime) : on sait désormais qu'il revient proprement tout seul.
   ces alertes existent précisément pour éviter. Le statut est désormais contrôlé
   et signalé. Testé (webhook bidon → message visible, pas de webhook → silence).
   ⏳ **Pas encore déployé.**
-- ✅ **L'alerte Discord est arrivée dans le salon** (capture à l'appui). C'était
-  la dernière inconnue de la chaîne de supervision, et l'un des trois points qui
-  bloquaient une mise en production : **une panne n'est plus silencieuse**.
-  Reste le résumé quotidien de 21 h, jamais vu partir — vérifié au passage que le
-  conteneur résout correctement `Europe/Paris` (12:37 Paris pour 10:37 UTC), donc
-  l'heure d'envoi ne dépend pas du fuseau de la machine.
+- ✅ **Toute la chaîne de supervision est validée.** L'alerte Discord est
+  arrivée dans le salon (capture à l'appui), et **le résumé quotidien de 21 h
+  fonctionnait déjà** : ceux du 19/09 et du 20/09 ont bien été reçus. Le point
+  bloquant « toute panne reste silencieuse » est levé.
+- ⏰ **Piège d'horodatage à connaître** : les résumés s'affichent à **04:06** dans
+  le Discord de Wassim, ce qui ressemble à un envoi à la mauvaise heure. C'est son
+  client Discord qui affiche en heure du Japon (UTC+9) alors que le code envoie à
+  21 h heure de Paris (UTC+2) — 7 heures d'écart, 21:06 Paris = 04:06 à Tokyo. Le
+  code fixe `ZoneInfo("Europe/Paris")` en dur, et le conteneur le résout
+  correctement (vérifié : 12:37 Paris pour 10:37 UTC). **Rien à corriger.**
+- 💡 **Conséquence pour ManyChat** : le `Asia/Tokyo` relevé dans les réglages
+  n'est probablement pas une erreur de manipulation mais le fuseau de Wassim.
+  Ça ne change rien à la consigne — ManyChat doit être à l'heure de **l'institut
+  de la cliente**, en France, sinon ses horaires et ses statistiques sont décalés
+  de 7 heures.
 - 🚨 **Fuseau ManyChat toujours `Asia/Tokyo`**, confirmé par l'appel
   `page/getInfo` (page « Rida Erwan »). À repasser en `Europe/Paris` avant la
   mise en service.
@@ -1260,8 +1269,6 @@ courtes :
    réglages de messagerie dans l'**app mobile** (le web n'expose qu'un réglage
    « qui peut écrire »). Et dans tous les cas, rejouer le test sur le compte de
    la cliente avant de lui promettre quoi que ce soit là-dessus.
-3. **Voir partir le résumé quotidien de 21 h** — le seul maillon de la
-   supervision jamais constaté (l'alerte, elle, est validée depuis le 21/09).
 4. **Finir la liste de tests** : le message vocal (F2) est le seul cas jamais joué.
 5. **Trancher : différencier le message de repli du message d'escalade.** Aujourd'hui
    ils sont identiques, donc « Claude est en panne » et « Claude transmet » se
