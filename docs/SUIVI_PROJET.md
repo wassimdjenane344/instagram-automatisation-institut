@@ -60,9 +60,12 @@ application mobile), et le **verrou** : le bot se tait bien après avoir escalad
 1. **Validation presque complète.** Tout le pipeline est prouvé en conditions
    réelles le 2026-09-18 : réponse simple, tarifs, horaires, mémoire, regroupement
    de messages fragmentés, photo, garde-fou anti-troll, escalade par mot-clé avec
-   tag et notification (mail + push), verrou. **Restent** : le message vocal, et
-   surtout les alertes et le résumé quotidien Discord — le webhook n'existe
-   toujours pas, donc toute panne reste silencieuse.
+   tag et notification (mail + push), verrou. ✅ **L'alerte Discord est prouvée en
+   conditions réelles le 2026-09-21** : une alerte de test est arrivée dans le
+   salon, capture à l'appui. Une panne n'est donc plus silencieuse. **Restent** :
+   le message vocal, et le **résumé quotidien** de 21 h, jamais vu partir (le
+   conteneur résout bien `Europe/Paris`, vérifié le 21/09 — il reste à constater
+   un envoi réel).
 2. **La base de connaissances contient des données fictives.** Le fichier utilisé
    (`base_connaissances_test.json`, via `FICHIER_CONNAISSANCES`) décrit un institut
    inventé, « L'Écrin Beauté ». Les vraies infos de la cliente n'ont jamais été
@@ -98,7 +101,7 @@ protéger les conversations escaladées.
 | 1 | Envoi asynchrone via l'API ManyChat (`sendContent` + tag via `addTagByName`) | ✅ **Validé en conditions réelles** (2026-09-18) |
 | 2 | Regroupement des messages, fenêtre de 10 s | ✅ **Validé en conditions réelles** (2026-09-18) : deux messages consécutifs, une seule réponse traitant les deux |
 | 3 | Compteur `en_attente` sur le `GET /` | ✅ **Vérifié sur le serveur déployé** (2026-09-18) |
-| 4 | Alerte Discord : envoi raté, appel Claude en échec, message sans identifiant | Écrit ; ✅ **le mécanisme a prouvé son utilité** le 2026-09-18 (l'alerte `API key is invalid` a révélé la panne), mais **uniquement dans les logs**. Le webhook est renseigné dans le `.env` du serveur depuis le 20/09 ; **l'arrivée d'une alerte dans Discord n'a jamais été constatée** |
+| 4 | Alerte Discord : envoi raté, appel Claude en échec, message sans identifiant | ✅ **Validé de bout en bout le 2026-09-21** : alerte de test déclenchée par un appel sans `id_abonne`, **reçue dans le salon Discord**. Le mécanisme avait déjà prouvé son utilité le 18/09 en révélant la panne `API key is invalid`, mais seulement dans les logs |
 | 5 | Rotation des logs Docker (3 × 10 Mo) | Écrit |
 | 6 | Mémoire de conversation 10 → 40 messages | Écrit |
 | 7 | Verrou d'escalade : toute escalade, 24 h | ✅ **Validé en conditions réelles** (2026-09-18) : le bot se tait après escalade |
@@ -1224,9 +1227,12 @@ d'uptime) : on sait désormais qu'il revient proprement tout seul.
   ces alertes existent précisément pour éviter. Le statut est désormais contrôlé
   et signalé. Testé (webhook bidon → message visible, pas de webhook → silence).
   ⏳ **Pas encore déployé.**
-- ⏳ **L'alerte Discord a été envoyée** (appel de test sans `id_abonne`), mais
-  **personne n'a encore confirmé l'avoir vue arriver** dans le salon. C'est la
-  dernière inconnue de la chaîne de supervision.
+- ✅ **L'alerte Discord est arrivée dans le salon** (capture à l'appui). C'était
+  la dernière inconnue de la chaîne de supervision, et l'un des trois points qui
+  bloquaient une mise en production : **une panne n'est plus silencieuse**.
+  Reste le résumé quotidien de 21 h, jamais vu partir — vérifié au passage que le
+  conteneur résout correctement `Europe/Paris` (12:37 Paris pour 10:37 UTC), donc
+  l'heure d'envoi ne dépend pas du fuseau de la machine.
 - 🚨 **Fuseau ManyChat toujours `Asia/Tokyo`**, confirmé par l'appel
   `page/getInfo` (page « Rida Erwan »). À repasser en `Europe/Paris` avant la
   mise en service.
@@ -1254,10 +1260,8 @@ courtes :
    réglages de messagerie dans l'**app mobile** (le web n'expose qu'un réglage
    « qui peut écrire »). Et dans tous les cas, rejouer le test sur le compte de
    la cliente avant de lui promettre quoi que ce soit là-dessus.
-3. **Prouver que l'alerte Discord arrive vraiment** (le webhook est renseigné
-   depuis le 20/09, l'envoi n'a jamais été constaté). C'est devenu
-   la priorité technique : la panne de la clé API était écrite dans les logs depuis
-   le début de la soirée et personne ne l'a vue. Puis jouer H1 et H2.
+3. **Voir partir le résumé quotidien de 21 h** — le seul maillon de la
+   supervision jamais constaté (l'alerte, elle, est validée depuis le 21/09).
 4. **Finir la liste de tests** : le message vocal (F2) est le seul cas jamais joué.
 5. **Trancher : différencier le message de repli du message d'escalade.** Aujourd'hui
    ils sont identiques, donc « Claude est en panne » et « Claude transmet » se
