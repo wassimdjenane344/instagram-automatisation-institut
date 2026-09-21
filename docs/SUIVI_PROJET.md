@@ -1260,9 +1260,9 @@ d'uptime) : on sait désormais qu'il revient proprement tout seul.
   déployé — alors que le code écrit « refus**é** », avec l'accent. Une conclusion
   fausse tirée d'un motif de recherche faux. **Pour vérifier qu'un déploiement est
   passé, chercher un motif sans accent** (ici `status_code >= 400`).
-- ⏳ **Reste chez Wassim** : `~/A_METTRE_DANS_LE_GESTIONNAIRE_DE_MDP.txt`, qui
-  contient le mot de passe du compte OVH. Volontairement **pas supprimé** : c'est
-  la seule copie connue, et ce compte contrôle le serveur et le domaine.
+- ✅ **Mot de passe OVH rangé ailleurs par Wassim, fichier supprimé.** Plus aucun
+  secret ne traîne en clair, ni sur le PC ni sur le serveur — seul le `.env` du
+  serveur en contient, en `600`.
 
 ### Prochaine séance — à faire
 
