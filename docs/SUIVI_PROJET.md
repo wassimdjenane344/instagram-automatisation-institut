@@ -44,7 +44,10 @@ enchaîner les scénarios. L'inverse du réflexe habituel — à ne pas confondr
 `DELAI_REGROUPEMENT_SECONDES`, `HEURE_RESUME`, `DUREE_CONSERVATION_JOURS` et
 `CHEMIN_BASE_DONNEES` n'y figurent pas — le code applique ses valeurs par défaut,
 qui sont exactement celles qu'on veut (10 s, 21 h, 30 jours, volume Docker).
-`WEBHOOK_DISCORD` n'y figure pas non plus : **c'est la ligne à ajouter**.
+`WEBHOOK_DISCORD` **y figure et est renseigné depuis le 2026-09-20** (vérifié sur
+le serveur le 21/09 : une vraie URL `discord.com/api/webhooks/...`). ⚠️ Renseigné
+ne veut pas dire fonctionnel : **aucune alerte n'a jamais été vue arriver dans
+Discord**. C'est ça qu'il reste à prouver, pas à créer.
 
 ✅ **La chaîne complète a tourné pour de vrai le 2026-09-18**, sur le compte de
 test : message Instagram → ManyChat → serveur → Claude → API ManyChat → réponse
@@ -95,7 +98,7 @@ protéger les conversations escaladées.
 | 1 | Envoi asynchrone via l'API ManyChat (`sendContent` + tag via `addTagByName`) | ✅ **Validé en conditions réelles** (2026-09-18) |
 | 2 | Regroupement des messages, fenêtre de 10 s | ✅ **Validé en conditions réelles** (2026-09-18) : deux messages consécutifs, une seule réponse traitant les deux |
 | 3 | Compteur `en_attente` sur le `GET /` | ✅ **Vérifié sur le serveur déployé** (2026-09-18) |
-| 4 | Alerte Discord : envoi raté, appel Claude en échec, message sans identifiant | Écrit ; ✅ **le mécanisme a prouvé son utilité** le 2026-09-18 (l'alerte `API key is invalid` a révélé la panne), mais **uniquement dans les logs** — le webhook Discord n'existe toujours pas |
+| 4 | Alerte Discord : envoi raté, appel Claude en échec, message sans identifiant | Écrit ; ✅ **le mécanisme a prouvé son utilité** le 2026-09-18 (l'alerte `API key is invalid` a révélé la panne), mais **uniquement dans les logs**. Le webhook est renseigné dans le `.env` du serveur depuis le 20/09 ; **l'arrivée d'une alerte dans Discord n'a jamais été constatée** |
 | 5 | Rotation des logs Docker (3 × 10 Mo) | Écrit |
 | 6 | Mémoire de conversation 10 → 40 messages | Écrit |
 | 7 | Verrou d'escalade : toute escalade, 24 h | ✅ **Validé en conditions réelles** (2026-09-18) : le bot se tait après escalade |
@@ -116,7 +119,7 @@ ManyChat manque.
 du tag, l'alerte Discord et le résumé du soir. C'est ce que le compte de test doit
 prouver — `scripts/verifier_manychat.py` est fait pour ça.
 
-**Reste à faire pour valider** : créer le webhook Discord, faire naître un premier
+**Reste à faire pour valider** : voir une alerte arriver dans Discord, faire naître un premier
 contact ManyChat, puis rejouer les scénarios sur le vrai Instagram de test. Le
 déploiement, lui, est fait (2026-09-18).
 
@@ -178,6 +181,24 @@ déploiement, lui, est fait (2026-09-18).
 ## Contraintes techniques établies (vérifiées, ne pas re-chercher)
 
 Toutes vérifiées le 2026-09-11 sur la documentation officielle.
+
+**Serveur (vérifié le 2026-09-21 sur le VPS lui-même)**
+
+- **`sshd` retient la PREMIÈRE valeur lue** pour chaque réglage, et les fichiers
+  de `/etc/ssh/sshd_config.d/` sont lus par ordre alphabétique. Un réglage posé
+  dans un fichier au nom plus tardif ne s'applique jamais.
+- **`cloud-init` réécrit `50-cloud-init.conf` au démarrage.** Tout durcissement
+  SSH écrit dans ce fichier est perdu au prochain reboot. Le seul endroit fiable
+  est un fichier qui passe avant, d'où `00-durcissement.conf`.
+- **`sshd -t` valide la syntaxe sans rien appliquer**, et `systemctl reload ssh`
+  ne coupe pas les sessions ouvertes (contrairement à `restart`). Toujours dans
+  cet ordre, et toujours vérifier avec une **nouvelle** connexion avant de
+  fermer l'ancienne.
+- **UFW ne protège pas un hôte Docker comme on le croit** : Docker écrit ses
+  propres règles iptables pour les ports publiés et passe devant. Sur ce serveur
+  il n'apporterait rien — seuls 22, 80 et 443 écoutent vers l'extérieur.
+- **`fail2ban` bannit après 3 échecs** et le port 22 passe en *timeout*, ce qui
+  ressemble à un serveur mort. Le web qui répond encore prouve le contraire.
 
 **ManyChat**
 
@@ -1076,6 +1097,67 @@ KVM d'OVH ouverte en filet de sécurité.
 - ⏳ **Jamais ouvert sur un vrai téléphone** : tout a été vérifié en navigateur
   headless, écran tactile exclu.
 
+### 2026-09-21 (suite) — durcissement du serveur
+
+Séance volontairement placée **après** la présentation du 20/09 (décision du
+19/09). Console KVM ouverte en filet de sécurité, session SSH par mot de passe
+laissée ouverte pendant toute l'opération.
+
+**Fait et vérifié :**
+
+- **Accès par clé SSH en place.** `ovh_bot_instagram.pub` posée dans
+  `authorized_keys` depuis la session serveur déjà ouverte, plutôt que par une
+  nouvelle connexion : ça évite un mot de passe de plus avec `fail2ban` qui
+  bannit au 3ᵉ échec. Connexion par clé confirmée des deux côtés.
+- **Authentification par mot de passe coupée.** 🔑 **Le piège, à retenir** : il y
+  avait *deux* fichiers contradictoires, `50-cloud-init.conf` (`yes`) et
+  `60-cloudimg-settings.conf` (`no`). sshd retient la **première** valeur lue et
+  les fichiers sont lus par ordre alphabétique : le `yes` gagnait. Corriger
+  `50-cloud-init.conf` n'aurait rien réglé — **cloud-init le réécrit**. D'où
+  `/etc/ssh/sshd_config.d/00-durcissement.conf`, qui passe avant tout le monde.
+  Syntaxe validée par `sshd -t` **avant** le `reload` (et `reload`, pas
+  `restart` : les sessions ouvertes survivent).
+- **`apt` réparé.** Le fichier fautif n'était pas `51unattended-upgrades` mais
+  **`51unattended-upgrades-security`** (le suivi se trompait de nom), créé le
+  **2026-07-26** — la date exacte de la dernière connexion au serveur avant
+  septembre. Il contenait une seule ligne bancale
+  (`Allowed-Origins {" \:\-security\;};`) qui tentait d'activer un réglage
+  **déjà actif par défaut** dans `50unattended-upgrades`. Supprimé plutôt que
+  rafistolé (sauvegarde dans `/root/`) : deviner l'intention d'une ligne cassée
+  qui ne sert à rien est du travail perdu. `apt` répond de nouveau et
+  `unattended-upgrade --dry-run` lit bien les quatre origines de sécurité.
+- **`.env` du serveur passé en `600`.** Il était en `-rw-rw-r--` : clé Claude,
+  token ManyChat et secret du webhook lisibles par n'importe quel compte de la
+  machine. `docker compose` le lit toujours.
+- **`main.py` : refus de démarrer si `SECRET_WEBHOOK` est vide.** La
+  vérification était `if secret_attendu and ...` — variable absente, contrôle
+  **sauté**, webhook ouvert à tous, sans le moindre signe. Comparaison passée à
+  `hmac.compare_digest`. Testé 4/4 en local. ⏳ **Pas encore déployé.**
+
+**Constaté, sans action :**
+
+- **Aucun pare-feu à ajouter.** Seuls 22, 80 et 443 écoutent vers l'extérieur ;
+  le 53 est en `127.0.0.53` uniquement. UFW écarté sciemment : il n'aurait rien
+  fermé de plus, et **Docker contourne ses règles pour les ports publiés** — on
+  aurait gagné une fausse impression de protection.
+- **`fail2ban` fait son travail** : 58 498 tentatives ratées, 3 088 IP bannies,
+  2 bannies sur le moment.
+- **`permitrootlogin without-password`** : root ne peut pas entrer par mot de
+  passe. Laissé tel quel.
+- 🚨 **`WEBHOOK_DISCORD` est renseigné depuis le 20/09** — le suivi affirmait le
+  contraire et en faisait « la priorité technique ». Corrigé partout. Reste à
+  **voir une alerte arriver**, ce qui n'a jamais été constaté.
+- 🚨 **`DUREE_VERROU_HEURES` est toujours à `0.05`** sur le serveur.
+- 🚨 **Le `.env` du PC contient `MDP OVh=` en ligne 7** : le mot de passe du
+  compte OVH en clair, dans le fichier posé à côté du code. C'est le compte qui
+  contrôle **le serveur et le domaine**. Absent du `.env` du serveur. Le nom
+  contenant un espace, `python-dotenv` ne sait pas le lire et se plaint à chaque
+  démarrage — c'est cet avertissement qui l'a fait découvrir.
+
+**Bloqué :** les **118 mises à jour en attente, dont 100 de sécurité**. La
+commande `apt-get upgrade` a été refusée par le garde-fou de l'outil ; à lancer
+par Wassim.
+
 ### Prochaine séance — à faire
 
 **📌 La présentation du 2026-09-20 a eu lieu mais n'a pas été débriefée ici.**
@@ -1097,7 +1179,8 @@ courtes :
    réglages de messagerie dans l'**app mobile** (le web n'expose qu'un réglage
    « qui peut écrire »). Et dans tous les cas, rejouer le test sur le compte de
    la cliente avant de lui promettre quoi que ce soit là-dessus.
-3. **Créer le webhook Discord** et le mettre dans `WEBHOOK_DISCORD`. C'est devenu
+3. **Prouver que l'alerte Discord arrive vraiment** (le webhook est renseigné
+   depuis le 20/09, l'envoi n'a jamais été constaté). C'est devenu
    la priorité technique : la panne de la clé API était écrite dans les logs depuis
    le début de la soirée et personne ne l'a vue. Puis jouer H1 et H2.
 4. **Finir la liste de tests** : le message vocal (F2) est le seul cas jamais joué.
@@ -1105,11 +1188,6 @@ courtes :
    ils sont identiques, donc « Claude est en panne » et « Claude transmet » se
    ressemblent trait pour trait dans la conversation. Ça a coûté une heure cette
    nuit ; chez la cliente, ça coûterait des jours.
-6. **Sécuriser l'accès SSH** : poser `~/.ssh/ovh_bot_instagram.pub` dans
-   `authorized_keys`, puis couper l'authentification par mot de passe (54 162
-   tentatives ratées enregistrées).
-7. **Réparer `apt`** : `/etc/apt/apt.conf.d/51unattended-upgrades` a une erreur de
-   syntaxe, plus aucune mise à jour de sécurité ne passe (91 en attente).
 8. **Prévoir l'échéance du trial ManyChat Pro** — c'est la cause la plus probable
    des deux mois de panne précédents, et le nouveau compte est dans la même
    situation.
@@ -1117,11 +1195,11 @@ courtes :
    réponses aux stories déclenchent le bot, et beaucoup ne sont que des emojis.
 10. **Mettre le `.env` du serveur à l'abri** (gestionnaire de mots de passe) :
     c'est la seule chose du projet qui n'existe ni dans Git ni ailleurs. Tout le
-    reste se reconstruit depuis le dépôt.
-11. **Refuser de démarrer si `SECRET_WEBHOOK` est vide** (`main.py`) : aujourd'hui
-    la vérification du secret est simplement *sautée* quand la variable manque —
-    une faute de frappe dans le `.env` ouvrirait le webhook à tout le monde sans
-    le moindre signe.
+    reste se reconstruit depuis le dépôt. Et **purger `MDP OVh=` du `.env` du
+    PC** (ligne 7) : le mot de passe du compte OVH n'a rien à faire dans un
+    fichier à côté du code.
+11. ✅ **Refuser de démarrer si `SECRET_WEBHOOK` est vide** — écrit et testé le
+    21/09 dans `main.py`. ⏳ **Reste à déployer** (`docker compose build && up -d`).
 12. **Figer les versions dans `requirements.txt`**.
 13. Collecter les vraies infos de la cliente pour la base de connaissances.
 14. Construire la période de validation (shadow mode) promise dans la présentation.

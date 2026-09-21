@@ -32,6 +32,7 @@ On doit pouvoir lire ce fichier du début à la fin et comprendre tout le flux.
 """
 
 import asyncio
+import hmac
 import os
 from contextlib import asynccontextmanager
 from dataclasses import replace
@@ -54,6 +55,26 @@ from app.verrou_escalade import conversation_verrouillee, verrouiller_conversati
 
 # Charge les variables du .env (clé Claude, token ManyChat, etc.).
 load_dotenv()
+
+
+def lire_secret_webhook_obligatoire() -> str:
+    """Le secret partagé avec ManyChat. Sans lui, on refuse de démarrer.
+
+    Le serveur est exposé sur Internet : le secret est la seule chose qui
+    distingue un appel de ManyChat d'un appel de n'importe qui d'autre. Une
+    faute de frappe dans le `.env` doit donc faire échouer le démarrage, bruyamment
+    — pas laisser tourner un webhook ouvert que rien ne signalerait.
+    """
+    secret = os.environ.get("SECRET_WEBHOOK", "").strip()
+    if not secret:
+        raise RuntimeError(
+            "SECRET_WEBHOOK est vide ou absent du .env. Sans lui, n'importe qui "
+            "pourrait faire répondre le bot. Le serveur refuse de démarrer."
+        )
+    return secret
+
+
+SECRET_WEBHOOK = lire_secret_webhook_obligatoire()
 
 
 @asynccontextmanager
@@ -94,8 +115,9 @@ async def webhook_manychat(
     x_secret_webhook: str = Header(default=""),
 ):
     # 1. Sécurité : on rejette tout appel qui n'a pas le bon secret partagé.
-    secret_attendu = os.environ.get("SECRET_WEBHOOK", "")
-    if secret_attendu and x_secret_webhook != secret_attendu:
+    # compare_digest plutôt que != : la comparaison prend le même temps quel que
+    # soit le secret proposé, donc elle ne laisse rien deviner à qui essaierait.
+    if not hmac.compare_digest(x_secret_webhook, SECRET_WEBHOOK):
         raise HTTPException(status_code=401, detail="Secret invalide")
 
     # 2. On normalise le message reçu. Sans identifiant, impossible de répondre à la cliente.
