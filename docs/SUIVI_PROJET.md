@@ -1154,9 +1154,18 @@ laissée ouverte pendant toute l'opération.
   contenant un espace, `python-dotenv` ne sait pas le lire et se plaint à chaque
   démarrage — c'est cet avertissement qui l'a fait découvrir.
 
-**Bloqué :** les **118 mises à jour en attente, dont 100 de sécurité**. La
-commande `apt-get upgrade` a été refusée par le garde-fou de l'outil ; à lancer
-par Wassim.
+**Mises à jour passées et serveur redémarré** (lancé par Wassim) : les **118
+mises à jour, dont 100 de sécurité**, sont appliquées, **0 restante**. Le reboot
+était demandé par `libc6`, pas par le noyau.
+
+✅ **Le redémarrage a servi de test, et c'est l'information utile de la séance** :
+il a prouvé que `00-durcissement.conf` **gagne toujours après que cloud-init a
+réécrit `50-cloud-init.conf` au démarrage** — le point qui n'était qu'une
+hypothèse jusque-là. Vérifié après reboot : `passwordauthentication no`, les
+trois conteneurs remontés seuls en 54 s, `.env` toujours en `600`, aucun service
+en échec, page et bot en ligne, webhook sans secret toujours rejeté en `401`.
+C'était aussi le premier redémarrage vérifié de ce serveur (8 semaines
+d'uptime) : on sait désormais qu'il revient proprement tout seul.
 
 ### Prochaine séance — à faire
 
