@@ -1251,8 +1251,18 @@ d'uptime) : on sait désormais qu'il revient proprement tout seul.
 - 🚨 **Fuseau ManyChat toujours `Asia/Tokyo`**, confirmé par l'appel
   `page/getInfo` (page « Rida Erwan »). À repasser en `Europe/Paris` avant la
   mise en service.
-- **Sauvegarde `~/bot-institut/.env.avant-rotation`** laissée sur le serveur en
-  `600`, à supprimer une fois l'ancienne clé Claude révoquée.
+- ✅ **Bouclé le 2026-09-21** : ancienne clé Claude révoquée (confirmé par
+  Wassim), sauvegarde `.env.avant-rotation` supprimée du serveur, fichiers de
+  travail contenant des secrets supprimés du PC. Le correctif `alerte_discord.py`
+  **est déployé** (vérifié dans le conteneur).
+- ⚠️ **Piège de vérification rencontré** : un `grep 'Discord a refuse'` dans le
+  conteneur renvoyait `0` et donnait l'impression que le correctif n'était pas
+  déployé — alors que le code écrit « refus**é** », avec l'accent. Une conclusion
+  fausse tirée d'un motif de recherche faux. **Pour vérifier qu'un déploiement est
+  passé, chercher un motif sans accent** (ici `status_code >= 400`).
+- ⏳ **Reste chez Wassim** : `~/A_METTRE_DANS_LE_GESTIONNAIRE_DE_MDP.txt`, qui
+  contient le mot de passe du compte OVH. Volontairement **pas supprimé** : c'est
+  la seule copie connue, et ce compte contrôle le serveur et le domaine.
 
 ### Prochaine séance — à faire
 
