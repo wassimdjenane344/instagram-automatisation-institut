@@ -76,10 +76,8 @@ place, redirection HTTP→HTTPS en `301`, certificat Let's Encrypt valide jusqu'
 ✅ **Le serveur est repassé en `build` le 2026-09-21** (commit `16f0aa2`) : il
 tourne donc enfin avec le **correctif d'escalade abusive** de `generation_ia.py`,
 commité le 19/09 mais jamais déployé jusque-là — le serveur était resté sur la
-version du 18/09. ⚠️ Non reconfirmé par le `grep` documenté ; à vérifier au
-prochain accès au serveur :
-`docker compose exec bot grep -c "avec ses mots" app/generation_ia.py` doit
-renvoyer `1`.
+version du 18/09. **Confirmé sur le serveur le 2026-09-21** :
+`docker compose exec bot grep -c "avec ses mots" app/generation_ia.py` renvoie `1`.
 
 **Ce qui n'a pas bougé depuis le 2026-09-19** : la configuration de test à
 remettre, et les trois points bloquants ci-dessus.
@@ -1073,6 +1071,8 @@ KVM d'OVH ouverte en filet de sécurité.
   **correctif d'escalade abusive** du 19/09, qui n'était jamais parti sur le
   serveur. Rappel de la règle déjà écrite dans `DEPLOIEMENT.md` : `git pull` +
   `up -d` ne suffit pas, le code est copié dans l'image au `build`.
+- ✅ **Correctif d'escalade confirmé sur le serveur** : le `grep` documenté
+  renvoie `1`. Le bot tourne bien avec la version du 19/09.
 - ⏳ **Jamais ouvert sur un vrai téléphone** : tout a été vérifié en navigateur
   headless, écran tactile exclu.
 
@@ -1087,8 +1087,6 @@ courtes :
 
 - **Ouvrir la page sur un vrai téléphone.** Tout a été vérifié en navigateur
   headless : le rendu est bon, mais aucun écran tactile n'a été touché.
-- **Confirmer que le correctif d'escalade tourne** :
-  `docker compose exec bot grep -c "avec ses mots" app/generation_ia.py` → `1`.
 
 **Ensuite :**
 
