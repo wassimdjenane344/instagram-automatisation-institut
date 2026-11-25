@@ -42,6 +42,20 @@ endroit à l'autre. Un secret qui a été vu quelque part se remplace.
    - rien après l'External Request, puis **Publish**.
 5. **Inbox Behavior : 24 h** (pause des automatisations quand elle répond depuis
    ManyChat).
+   **5b. Notifications** (sinon elle reçoit une push à chaque message) : dans
+   l'**appli mobile ManyChat**, écran *Notifications* — `NEW MESSAGE` →
+   « Assigned to me » **et** « Unassigned » : **OFF** ; `ACTIONS` → « Notify admins » :
+   **ON** (c'est la notification d'escalade, la seule qui doit passer). Vérifier dans
+   les deux sens : un message banal = silence, un mot sensible (« allergique ») =
+   notification. Elle doit être **membre de l'équipe**, avoir installé l'appli et
+   activé les notifications dans ManyChat **et** dans le téléphone. La règle
+   d'escalade : trigger « Tag is applied » sur `a_traiter_humain` → *Notify
+   Assignees* (*Send to: Whole team*) → *Mark as Open* → *Remove Tag*.
+   **Texte de la notification** (le texte par défaut de ManyChat ne dit pas ce que
+   la cliente a écrit) : « À traiter : {{full_name}} a écrit : « {{last_input_text}} » »,
+   avec les champs insérés par le bouton « {+} ». *Whole team* ne prévient
+   l'esthéticienne **que si elle est membre de l'équipe du compte** ; décocher son
+   propre nom dans « Send to » si on ne veut pas être prévenu de chaque escalade.
 6. **WhatsApp** (quand c'est prêt) : Réglages → WhatsApp → Connect → Existing Number →
    Connect Through Meta → choisir la **coexistence** (connecter une appli WhatsApp
    Business). Attendre l'approbation du nom d'affichage (jusqu'à 24 h). Même flow
@@ -88,6 +102,10 @@ endroit à l'autre. Un secret qui a été vu quelque part se remplace.
 | `401` dans les logs | Mauvais `X-Secret-Webhook` (ou espace en trop) |
 | `200` mais aucune réponse reçue | Mauvais token (compteur « échecs » du jour qui monte, alerte Discord) |
 | Succès côté ManyChat, rien sur WhatsApp | Clé `plateforme` oubliée dans le corps |
+| `404` sur `/webhook/manychat%20%3B` dans les logs | L'adresse de l'External Request finit par un espace et un `;` (copier-coller) : les retirer |
+| Flow WhatsApp qui ne se déclenche pas | Déclencheur Default Reply resté sur « Disabled », ou flow non publié |
+| `400 Validation error` sans détail à l'envoi WhatsApp | Probable (non confirmé) : moyen de paiement / ligne de crédit WhatsApp non réglé. Meta affiche « Moyen de paiement valide manquant » ; la ligne de crédit doit être partagée **uniquement** avec ManyChat. Vérifier « WhatsApp Health » dans ManyChat et l'état « Approved » du compte dans le Business Manager de la cliente |
+| Fenêtre Meta : « numéro non inscrit sur WhatsApp Business » | Mauvais bouton : « Continue with WhatsApp Business » = coexistence (numéro déjà dans l'appli). Pour un numéro neuf, « Continue with Facebook » |
 | Erreur `3011` | Fenêtre WhatsApp de 24 h fermée |
 | « failed to send » sur le compte qui écrit | Limite Instagram (compte neuf, texte répété, version web) : pas notre faute |
 | Plus aucun message pendant des semaines | Essai ManyChat expiré, ou flow désactivé. Le résumé de 21 h sur Discord affiche « 0 message » |

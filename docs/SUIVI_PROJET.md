@@ -375,6 +375,33 @@ des extraits, ses pages d'aide renvoient 403)
     WhatsApp (sans objet : on n'envoie que du texte).
   - `{{channel}}` n'est pas fiable pour savoir d'où vient le message : la plateforme
     est écrite en dur dans le corps de l'External Request.
+- **Quota gratuit WhatsApp, lu sur les pages Meta le 2026-11-25** : « 1,000 delivered
+  service messages per month » **par numéro de téléphone**, sans report, remis à zéro
+  chaque mois (minuit, fuseau du compte). L'unité est le **message livré**, pas la
+  conversation. Meta ne facture pas les messages du client vers l'entreprise (déduit :
+  ils ne comptent pas dans le quota). Un message libre envoyé par un bot dans la
+  fenêtre de 24 h est un message de service. **Sans moyen de paiement**, Meta livre
+  jusqu'à 1 000 puis **cesse de livrer** (« deliver service messages within the free
+  tier but not … after »). Tarif au-delà : même grille que utility/authentication,
+  **montant en euros non trouvé** (grille par pays en CSV/PDF). Notre bot envoie 2 bulles
+  au premier échange (présentation + réponse) : chaque bulle compte.
+- ✅ **Tarifs WhatsApp au-delà du quota, France — CONFIRMÉS le 2026-11-25 sur la grille
+  officielle de Meta en euros** (fichier « Cost per message in EUR on the WhatsApp Business
+  Platform, effective October 1, 2026 », téléchargé par Wassim, lu par script) : ligne
+  **France : Service 0,0248 € ; Utility 0,0248 € ; Authentication 0,0248 € ; Marketing
+  0,0712 €** par message livré. Mise à jour possible seulement le 1ᵉʳ jour d'un trimestre.
+  Aucun palier de volume pour le service. Le fichier ne précise **pas** si c'est HT ou
+  TTC : non confirmé. **Estimation (formule : max(0 ; N − 1 000) × 0,0248 €)** :
+  2 000 messages envoyés/mois ≈ 25 € ; 5 000 ≈ 99 € ; 10 000 ≈ 223 €. À 300 nouvelles
+  clientes/mois (2 bulles au premier échange, 2 réponses ensuite) ≈ 1 200 messages ≈ 5 €.
+  **Pour une cliente à fort volume, les frais WhatsApp dépassent largement le coût de
+  l'IA (Haiku 5.5 ≈ 7 $ pour 10 000 messages).** ManyChat : aucune marge déclarée
+  (modérateur de la communauté, 2026-10-16, pas un texte officiel) ; frais prélevés via la
+  ligne de crédit partagée avec ManyChat (« you cannot use an alternative payment method
+  when sending messages through Manychat », non confirmé en texte intégral) ; Pro 39 $/mois,
+  2 500 contacts actifs, 0,05 $ au-delà (USD). **Instagram : aucun tarif par message trouvé,
+  mais pas de confirmation explicite de gratuité.** À faire avant toute offre : lire le CSV
+  « EUR list rates » de Meta, demander par écrit à ManyChat s'il ajoute une marge.
 - Plan et détail des inconnues : `docs/PLAN_WHATSAPP.md`.
 
 **Claude API** (tarifs par million de tokens, entrée/sortie)
@@ -411,6 +438,20 @@ des extraits, ses pages d'aide renvoient 403)
   deux lancements ont donné deux décisions différentes (escalade / pas d'escalade).
   Le cas est à la frontière de deux règles du prompt — raison de plus de le
   trancher explicitement plutôt que de compter sur le jugement du modèle.
+- **Haiku 5.5 mesuré le 2026-11-25** (`claude-haiku-5-5`, 0,10 $ / 0,50 $ par million ;
+  14 scénarios, 19 appels par modèle, comparé à Sonnet 5.5 et Sonnet 5, vrai code du bot,
+  fiche de test) : **≈ 0,07 centime par message contre ≈ 1,4**, soit ≈ 7 $ pour
+  10 000 messages/mois contre ≈ 140 $ (20× moins cher), 1,5 s par appel contre 2,7 s.
+  **Les deux défauts de Haiku 4.5 ont disparu** : produits pour la maison → il vérifie
+  auprès de l'esthéticienne (mieux que Sonnet 5, qui répond « non ») ; poème sur la
+  politique → il décline poliment (plus de silence). Escalades (allergie, grossesse,
+  « -50 % ») correctes. Écarts : ton plus sec sur la grossesse et la fausse promesse ;
+  « t'es qu'un robot pourri lol » → silence (Sonnet 5.5 aussi, Sonnet 5 répondait avec
+  humour). « Vous faites les extensions de cils ? » → « Non… » : **pas un défaut**, la
+  fiche de test a une entrée FAQ qui dit exactement ça (voir journal 2026-11-25, fin de
+  nuit, pour le vrai défaut trouvé à côté et corrigé). Échantillon petit
+  (1 à 2 essais par cas) : une tendance, pas une garantie. **Aucun cache n'est posé
+  dans le code** (≈ 6 270 tokens plein tarif à chaque appel). Coût du test : ≈ 0,55 $.
 - **Groq (modèles ouverts) examiné le 2026-09-18 — écarté.** Le palier gratuit est
   plafonné à **6 000 tokens par minute**, or notre prompt en fait ~6 000 à lui seul
   (et davantage avec un tokenizer moins efficace en français) : ça autorise environ
@@ -1505,12 +1546,92 @@ plusieurs clientes**, où l'économie se multiplie sans que le travail change.
 - 🚨 **Le secret du webhook a été collé en clair dans la conversation** (valeur du
   `.env`). **À remplacer** (même méthode que le 2026-09-21), avec le même
   redémarrage que le déploiement du code WhatsApp.
-- ⏳ **Le code WhatsApp n'est toujours pas sur le serveur** (commit `9887690` non
-  poussé, pas de `build`).
+- ✅ **Code WhatsApp déployé le 2026-11-25** (commit `0b369be`, `build` puis `up -d`,
+  `en_attente` à 0). Vérifié dans le conteneur : `content.type` vaut `instagram` par
+  défaut et `whatsapp` avec la clé `plateforme`, la réception lit bien la clé, bot en
+  `ok`, webhook sans secret en `401`, token accepté par ManyChat. **Jamais encore
+  testé avec un vrai WhatsApp.** Le secret du webhook n'est **pas** remplacé :
+  choix de Wassim le 2026-11-25 (« je m'en fous »), risque assumé — à reprendre avant
+  toute vraie cliente.
 - `docs/SETUP_CLIENTE.md` créé : la liste de mise en place chez une cliente, avec les
   pièges rencontrés.
+- ✅ **Notifications ManyChat réglées sur le nouveau compte** (2026-11-25) : le spam
+  « une push par message » venait du tri par défaut de l'appli (NEW MESSAGE), pas du
+  bot (0 escalade ce jour-là d'après les compteurs). L'action *Notify Assignees* a un
+  champ **Notification Text** : on y met `{{full_name}}` et `{{last_input_text}}` pour
+  voir le message de la cliente. Pas de réglage « push seulement » : le bouton Email
+  pilote aussi la push. Consigné dans `docs/SETUP_CLIENTE.md` (point 5b).
+- ✅ **Test WhatsApp (2026-11-25, numéro américain acheté via ManyChat, compte de test)** :
+  - **Prouvé** : le Default Reply WhatsApp existe et accepte l'External Request ;
+    ManyChat appelle le serveur (`200`) avec le bon identifiant de contact (le contact
+    existe, `optin_whatsapp` vrai, ManyChat a gardé le dernier message) ; le serveur
+    prépare la réponse.
+  - **Non prouvé : la livraison de la réponse.** `sendContent` répond `400 Validation
+    error` sans détail, quelles que soient les variantes essayées (format documenté,
+    avec ou sans `actions`, `channel`, `message_tag`). **Cause la plus probable, non
+    confirmée** : Meta affiche « Moyen de paiement valide manquant » ; la ligne de crédit
+    n'est sans doute pas partagée avec ManyChat (l'article d'aide dit qu'elle doit l'être
+    **uniquement** avec ManyChat). Choix de Wassim : on n'investit pas davantage sur ce
+    compte de test ; **l'envoi se re-testera en premier chez Caroline**.
+  - **Pièges rencontrés** : l'adresse du webhook s'était terminée par un espace et un
+    `;` (`404` sur `/webhook/manychat%20%3B`) ; le déclencheur Default Reply WhatsApp
+    était sur « Disabled » ; l'option « Continue with WhatsApp Business » de la fenêtre
+    Meta est la coexistence (numéro déjà dans l'appli), pas celle d'un numéro neuf.
 - 💡 Les logs Docker du bot restent vides tant que le tampon Python n'est pas vidé :
   ajouter `PYTHONUNBUFFERED=1` (Dockerfile ou docker-compose) au prochain build.
+
+### 2026-11-25 (nuit) — passage à Haiku 5.5 et page de présentation
+
+- ✅ **Modèle du serveur : `claude-haiku-5-5`** (au lieu de Sonnet 5), décision de
+  Wassim le 2026-11-25 d'après le test comparatif (voir « Contraintes — Claude API »).
+  Raison : ≈ 0,07 centime par message contre ≈ 1,4 (≈ 7 $ contre ≈ 140 $ pour 10 000
+  messages/mois, scénario d'une cliente à fort volume) et qualité équivalente sur nos
+  14 cas, y compris les deux échecs de Haiku 4.5. Appliqué via `MODELE_CLAUDE` dans le
+  `.env` du serveur + `docker compose up -d` (`en_attente` à 0 avant), **sans changement
+  de code, réversible** : remettre `claude-sonnet-5` si Caroline juge le ton trop sec.
+  Vérifié : conteneur sur `claude-haiku-5-5`, bot en `ok`. **Jamais encore vu sur de
+  vraies conversations** : à surveiller via la relecture dans ManyChat.
+- ✅ **Page de présentation, partie tarifs** (`site/index.html`, non commité) : plus de
+  coût d'appels API ni de total de 45 €. Seul coût fixe affiché : **ManyChat 39 $/mois**,
+  « le reste dépend du nombre de messages que vous recevez ». Serveur : « Inclus ».
+- ✅ Correction du prompt « prestation absente de la fiche » : voir l'entrée suivante.
+
+### 2026-11-25 (fin de nuit) — prompt : prestation absente qui a une « voisine »
+
+- 🔍 **Le défaut signalé n'en était pas un.** « Bonjour » puis « Vous faites les
+  extensions de cils ? » → « Non… mais le rehaussement des sourcils » : c'est mot pour
+  mot l'entrée FAQ de `base_connaissances_test.json`, et le prompt dit que la FAQ prime.
+  Preuve : même conversation avec cette entrée FAQ retirée → « je vérifie auprès de
+  Julie », escalade=true, 3/3 (Haiku 5.5). Faux cils et microblading → « non » appuyé
+  sur la FAQ (extensions de cils, maquillage permanent) : correct aussi. Cire → oui.
+- 🐛 **Vrai défaut trouvé à côté** : une prestation absente qui a une *voisine* dans la
+  fiche (laser ↔ épilation à la cire, gel ↔ pose de vernis, maillot ↔ demi-jambes)
+  reçoit un « non » inventé, surtout après « Bonjour ». Cause : la consigne disait
+  « ni directement ni par sa catégorie », ce que le modèle lisait comme « je connais la
+  catégorie épilation, donc pas de laser ». Sans « Bonjour » : 0/9 erreur.
+- ✅ **Correction (`app/generation_ia.py`, 2 retouches de principe, non commité,
+  non déployé)** : (1) rapprocher une demande d'une prestation sert uniquement à dire
+  OUI, une voisine ne prouve jamais que la demandée n'existe pas ; (2) avec la liste
+  partielle, pour écrire « l'institut ne la propose pas » il faut une phrase de la FAQ
+  ou de « refus » qui le dise, sinon on vérifie auprès de l'esthéticienne. Aucune liste
+  de prestations. Raison du choix « preuve » : une première formulation (« ni parce
+  qu'une voisine y est ») n'améliorait rien (laser encore 2/3 faux). Prompt identique
+  Instagram/WhatsApp, DM/commentaire (vérifié par diff des 8 variantes rendues).
+- 📊 **Mesures (vrais appels, fiche de test)** :
+  - A/B Haiku 5.5, « Bonjour » + laser / gel / maillot intégral, 8 essais chacun :
+    **ancien 7/24 « non » inventés (laser 5/8) → nouveau 1/24** (laser 1/8).
+  - A/B Sonnet 5, mêmes cas, 2 essais : 6/6 escalade avant et après (Sonnet tenait déjà).
+  - Non-régression des 14 scénarios (Haiku 5.5 et Sonnet 5) : décisions identiques à
+    l'avant sur 26/28 cas×modèle (Haiku 14/14). Sonnet 5 « produits pour la maison » **s'améliore** :
+    « non » inventé 2/2 → vérifie auprès de Julie 2/2. Sonnet 5 « t'es qu'un robot
+    pourri » : réponse avec humour → silence, mais c'est du bruit (ancien et nouveau
+    prompt rejoués 3 fois : silence 2/3 et 2/3).
+  - Coût total du travail : ≈ 0,90 $ (Haiku ≈ 0,22 $, Sonnet 5 ≈ 0,69 $).
+- ⚠️ Reste 1/24 chez Haiku (le laser une fois) : une tendance nettement meilleure, pas
+  une garantie. Le filet reste la FAQ : remplir en priorité les « non » fréquents.
+- 💡 La FAQ de la fiche de test dit « rehaussement des **sourcils** » : sans doute
+  « rehaussement de cils ». Sans effet sur le code, à corriger dans la fiche si voulu.
+- À faire : relire le diff, commiter, rebuild du conteneur pour que le serveur l'utilise.
 
 ### Prochaine séance — à faire
 
@@ -1576,3 +1697,14 @@ courtes :
 15. Tester les tentatives de manipulation du prompt.
 16. Faire relire la phrase de présentation de l'assistante par un professionnel du
    droit.
+
+### 2026-11-25 (fin de journée) — WhatsApp : une seule bulle au premier échange (non déployé)
+
+- `app/main.py` : nouvelle petite fonction `composer_bulles()`. Sur WhatsApp, au premier
+  échange, la présentation fixe et la réponse partent dans UNE bulle (séparées par une ligne
+  vide) : Meta facture chaque message au-delà de 1 000/mois (0,0248 €), donc 1 message au lieu
+  de 2. Instagram inchangé (2 bulles). La présentation reste le texte fixe, jamais rédigé par
+  Claude. Mémoire et journal reçoivent le texte réellement envoyé.
+- Test jetable (9/9 OK) : WhatsApp 1er échange = 1 bulle, 2e = 1 bulle sans présentation,
+  Instagram 1er = 2 bulles, escalade WhatsApp 1er = 1 bulle, mémoire et journal cohérents.
+- Non commité, non déployé. `generation_ia.py` non touché.
