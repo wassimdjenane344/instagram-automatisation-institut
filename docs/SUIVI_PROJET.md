@@ -1428,9 +1428,13 @@ plusieurs clientes**, où l'économie se multiplie sans que le travail change.
 
 ### Prochaine séance — à faire
 
-0. **Déployer la présentation** (`git commit`, `git push`, puis `git pull` sur le
-   serveur) et la relire dans un navigateur avant de l'envoyer à Caroline.
-   Les modifications du bot (journal) peuvent rester non déployées.
+0. ✅ **Présentation déployée le 2026-11-25** (`git pull` sur le serveur, commit
+   `7644edb`). Vérifié depuis l'extérieur : page en `200`, bloc WhatsApp et essai
+   gratuit présents, plus aucune mention de HeyGen, anciennes vidéos en `404`, bot en
+   `{"statut":"ok","en_attente":0}`. **Reste** : la relire sur un vrai écran, vérifier
+   les deux semaines d'essai ManyChat et le taux de change du total, avant d'envoyer
+   le lien à Caroline. Le bot tourne toujours avec l'ancienne image : le journal est
+   dans le dépôt mais **pas actif** tant qu'un `docker compose build` n'est pas fait.
 
 **📌 La présentation du 2026-09-20 a eu lieu mais n'a pas été débriefée ici.**
 Ce qui s'y est dit et décidé reste à consigner — c'est la seule partie du suivi
