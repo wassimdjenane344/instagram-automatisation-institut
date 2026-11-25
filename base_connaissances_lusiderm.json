@@ -1,0 +1,369 @@
+{
+  "institut": {
+    "nom": "Lusiderm",
+    "estheticienne": "Caroline",
+    "adresse": "2 rue Alexis de Tocqueville, 92160 Antony",
+    "telephone": "07 66 25 08 56",
+    "email": "contact@lusiderm.fr",
+    "horaires": {
+      "lundi": "fermé",
+      "mardi": "10h00 - 19h00",
+      "mercredi": "10h00 - 19h00",
+      "jeudi": "10h00 - 19h00",
+      "vendredi": "10h00 - 19h00",
+      "samedi": "10h00 - 19h00",
+      "dimanche": "fermé"
+    },
+    "acces": "Non précisé (stationnement, transports, étage, accès) : à vérifier auprès de Caroline.",
+    "moyens_paiement": [
+      "Non précisés : à vérifier auprès de Caroline."
+    ],
+    "politique_annulation": "Annulation ou modification au minimum 48 h avant le rendez-vous ; passé ce délai, l'acompte est perdu.",
+    "acompte": "Oui : 50 € à la réservation, déduits du montant de la prestation."
+  },
+  "prestations": [
+    {
+      "categorie": "Amélioration des vergetures (dermo-régénération)",
+      "nom": "Amélioration des vergetures, 1 zone, 1 séance",
+      "prix_eur": 280,
+      "duree_min": 120,
+      "description": "Séance de 2h. Technique comparable au nano-needling mais plus ciblée : on travaille vergeture par vergeture. Sur vergetures roses, violettes, blanches ou creusées. Suivi personnalisé inclus, temps de cicatrisation entre les séances. 1 zone = la surface d'une feuille A4."
+    },
+    {
+      "categorie": "Amélioration des vergetures (dermo-régénération)",
+      "nom": "Amélioration des vergetures, 1 zone, pack 3 séances",
+      "prix_eur": 700,
+      "duree_min": 130,
+      "description": "Prix total du pack de 3 séances. Durée d'une séance : 2h10. 1 zone (1 zone = surface d'une feuille A4)."
+    },
+    {
+      "categorie": "Amélioration des vergetures (dermo-régénération)",
+      "nom": "Amélioration des vergetures, 1 zone, pack 4 séances",
+      "prix_eur": 880,
+      "duree_min": 135,
+      "description": "Prix total du pack de 4 séances. Durée d'une séance : 2h15. 1 zone (1 zone = surface d'une feuille A4)."
+    },
+    {
+      "categorie": "Amélioration des vergetures (dermo-régénération)",
+      "nom": "Amélioration des vergetures, 1 zone, pack 5 séances",
+      "prix_eur": 1050,
+      "duree_min": 135,
+      "description": "Prix total du pack de 5 séances. Durée d'une séance : 2h15. 1 zone (1 zone = surface d'une feuille A4)."
+    },
+    {
+      "categorie": "Amélioration des vergetures (dermo-régénération)",
+      "nom": "Amélioration des vergetures, 1 zone, pack 6 séances",
+      "prix_eur": 1200,
+      "duree_min": 140,
+      "description": "Prix total du pack de 6 séances. Durée d'une séance : 2h20. 1 zone (1 zone = surface d'une feuille A4)."
+    },
+    {
+      "categorie": "Amélioration des vergetures (dermo-régénération)",
+      "nom": "Amélioration des vergetures, 2 zones, 1 séance",
+      "prix_eur": 480,
+      "duree_min": 240,
+      "description": "Séance de 4h. Technique comparable au nano-needling mais plus ciblée : on travaille vergeture par vergeture. Sur vergetures roses, violettes, blanches ou creusées. Suivi personnalisé inclus, temps de cicatrisation entre les séances. 1 zone = la surface d'une feuille A4."
+    },
+    {
+      "categorie": "Amélioration des vergetures (dermo-régénération)",
+      "nom": "Amélioration des vergetures, 2 zones, pack 3 séances",
+      "prix_eur": 1380,
+      "duree_min": 245,
+      "description": "Prix total du pack de 3 séances. Durée d'une séance : 4h05. 2 zones (1 zone = surface d'une feuille A4)."
+    },
+    {
+      "categorie": "Amélioration des vergetures (dermo-régénération)",
+      "nom": "Amélioration des vergetures, 2 zones, pack 4 séances",
+      "prix_eur": 1650,
+      "duree_min": 250,
+      "description": "Prix total du pack de 4 séances. Durée d'une séance : 4h10. 2 zones (1 zone = surface d'une feuille A4)."
+    },
+    {
+      "categorie": "Amélioration des vergetures (dermo-régénération)",
+      "nom": "Amélioration des vergetures, 2 zones, pack 5 séances",
+      "prix_eur": 2000,
+      "duree_min": 255,
+      "description": "Prix total du pack de 5 séances. Durée d'une séance : 4h15. 2 zones (1 zone = surface d'une feuille A4)."
+    },
+    {
+      "categorie": "Amélioration des vergetures (dermo-régénération)",
+      "nom": "Amélioration des vergetures, 2 zones, pack 6 séances",
+      "prix_eur": 2280,
+      "duree_min": 260,
+      "description": "Prix total du pack de 6 séances. Durée d'une séance : 4h20. 2 zones (1 zone = surface d'une feuille A4)."
+    },
+    {
+      "categorie": "Amélioration des cicatrices (dermo-régénération)",
+      "nom": "Amélioration des cicatrices, petite cicatrice, 1 séance",
+      "prix_eur": 160,
+      "duree_min": 60,
+      "description": "Séance de 1h. Travaille la texture et le relief de la cicatrice. Peut être associée au peeling si la cicatrice est aussi plus foncée que la peau. Suivi personnalisé inclus. La taille de la cicatrice (petite, moyenne, grande) est évaluée par Caroline sur photo."
+    },
+    {
+      "categorie": "Amélioration des cicatrices (dermo-régénération)",
+      "nom": "Amélioration des cicatrices, petite cicatrice, pack 3 séances",
+      "prix_eur": 420,
+      "duree_min": 65,
+      "description": "Prix total du pack de 3 séances. Durée d'une séance : 1h05. Taille évaluée par Caroline sur photo."
+    },
+    {
+      "categorie": "Amélioration des cicatrices (dermo-régénération)",
+      "nom": "Amélioration des cicatrices, petite cicatrice, pack 4 séances",
+      "prix_eur": 590,
+      "duree_min": 70,
+      "description": "Prix total du pack de 4 séances. Durée d'une séance : 1h10. Taille évaluée par Caroline sur photo."
+    },
+    {
+      "categorie": "Amélioration des cicatrices (dermo-régénération)",
+      "nom": "Amélioration des cicatrices, petite cicatrice, pack 5 séances",
+      "prix_eur": 700,
+      "duree_min": 75,
+      "description": "Prix total du pack de 5 séances. Durée d'une séance : 1h15. Taille évaluée par Caroline sur photo."
+    },
+    {
+      "categorie": "Amélioration des cicatrices (dermo-régénération)",
+      "nom": "Amélioration des cicatrices, petite cicatrice, pack 6 séances",
+      "prix_eur": 810,
+      "duree_min": 80,
+      "description": "Prix total du pack de 6 séances. Durée d'une séance : 1h20. Taille évaluée par Caroline sur photo."
+    },
+    {
+      "categorie": "Amélioration des cicatrices (dermo-régénération)",
+      "nom": "Amélioration des cicatrices, moyenne cicatrice, 1 séance",
+      "prix_eur": 250,
+      "duree_min": 90,
+      "description": "Séance de 1h30. Travaille la texture et le relief de la cicatrice. Peut être associée au peeling si la cicatrice est aussi plus foncée que la peau. Suivi personnalisé inclus. La taille de la cicatrice (petite, moyenne, grande) est évaluée par Caroline sur photo."
+    },
+    {
+      "categorie": "Amélioration des cicatrices (dermo-régénération)",
+      "nom": "Amélioration des cicatrices, moyenne cicatrice, pack 3 séances",
+      "prix_eur": 720,
+      "duree_min": 95,
+      "description": "Prix total du pack de 3 séances. Durée d'une séance : 1h35. Taille évaluée par Caroline sur photo."
+    },
+    {
+      "categorie": "Amélioration des cicatrices (dermo-régénération)",
+      "nom": "Amélioration des cicatrices, moyenne cicatrice, pack 4 séances",
+      "prix_eur": 920,
+      "duree_min": 100,
+      "description": "Prix total du pack de 4 séances. Durée d'une séance : 1h40. Taille évaluée par Caroline sur photo."
+    },
+    {
+      "categorie": "Amélioration des cicatrices (dermo-régénération)",
+      "nom": "Amélioration des cicatrices, moyenne cicatrice, pack 5 séances",
+      "prix_eur": 1100,
+      "duree_min": 105,
+      "description": "Prix total du pack de 5 séances. Durée d'une séance : 1h45. Taille évaluée par Caroline sur photo."
+    },
+    {
+      "categorie": "Amélioration des cicatrices (dermo-régénération)",
+      "nom": "Amélioration des cicatrices, moyenne cicatrice, pack 6 séances",
+      "prix_eur": 1260,
+      "duree_min": 110,
+      "description": "Prix total du pack de 6 séances. Durée d'une séance : 1h50. Taille évaluée par Caroline sur photo."
+    },
+    {
+      "categorie": "Amélioration des cicatrices (dermo-régénération)",
+      "nom": "Amélioration des cicatrices, grande cicatrice, 1 séance",
+      "prix_eur": 290,
+      "duree_min": 120,
+      "description": "Séance de 2h. Travaille la texture et le relief de la cicatrice. Peut être associée au peeling si la cicatrice est aussi plus foncée que la peau. Suivi personnalisé inclus. La taille de la cicatrice (petite, moyenne, grande) est évaluée par Caroline sur photo."
+    },
+    {
+      "categorie": "Amélioration des cicatrices (dermo-régénération)",
+      "nom": "Amélioration des cicatrices, grande cicatrice, pack 3 séances",
+      "prix_eur": 840,
+      "duree_min": 125,
+      "description": "Prix total du pack de 3 séances. Durée d'une séance : 2h05. Taille évaluée par Caroline sur photo."
+    },
+    {
+      "categorie": "Amélioration des cicatrices (dermo-régénération)",
+      "nom": "Amélioration des cicatrices, grande cicatrice, pack 4 séances",
+      "prix_eur": 1080,
+      "duree_min": 130,
+      "description": "Prix total du pack de 4 séances. Durée d'une séance : 2h10. Taille évaluée par Caroline sur photo."
+    },
+    {
+      "categorie": "Amélioration des cicatrices (dermo-régénération)",
+      "nom": "Amélioration des cicatrices, grande cicatrice, pack 5 séances",
+      "prix_eur": 1300,
+      "duree_min": 135,
+      "description": "Prix total du pack de 5 séances. Durée d'une séance : 2h15. Taille évaluée par Caroline sur photo."
+    },
+    {
+      "categorie": "Amélioration des cicatrices (dermo-régénération)",
+      "nom": "Amélioration des cicatrices, grande cicatrice, pack 6 séances",
+      "prix_eur": 1500,
+      "duree_min": 140,
+      "description": "Prix total du pack de 6 séances. Durée d'une séance : 2h20. Taille évaluée par Caroline sur photo."
+    },
+    {
+      "categorie": "Cicatrices et vergetures plus foncées que la peau (peeling)",
+      "nom": "Peeling, moyenne taille",
+      "prix_eur": 150,
+      "duree_min": 65,
+      "description": "Séance de 1h05. Peeling coréen aux spicules marines (appelé aussi Peeling Signature), pour éclaircir et unifier une cicatrice plus foncée que la peau. Pas de pack. Taille évaluée par Caroline sur photo."
+    },
+    {
+      "categorie": "Cicatrices et vergetures plus foncées que la peau (peeling)",
+      "nom": "Peeling, grande taille",
+      "prix_eur": 200,
+      "duree_min": 70,
+      "description": "Séance de 1h10. Peeling coréen aux spicules marines (appelé aussi Peeling Signature), pour éclaircir et unifier une cicatrice plus foncée que la peau. Pas de pack. Taille évaluée par Caroline sur photo."
+    },
+    {
+      "categorie": "Aréole",
+      "nom": "Pigmentation de l'aréole (pigmentation périaréolaire)",
+      "prix_eur": 300,
+      "duree_min": 150,
+      "description": "Séance de 2h30. Pour une aréole à la couleur irrégulière, à la forme peu définie ou marquée de traces après une chirurgie (réduction, augmentation ou autre chirurgie mammaire). Sur mesure."
+    },
+    {
+      "categorie": "Aréole",
+      "nom": "Tatouage aréole 3D, mastectomie simple",
+      "prix_eur": 350,
+      "duree_min": 180,
+      "description": "Séance de 3h. Recrée en trompe-l'œil l'aréole et le mamelon, notamment après une mastectomie avec reconstruction, et aussi dans un parcours d'affirmation de genre. Sur mesure."
+    },
+    {
+      "categorie": "Aréole",
+      "nom": "Tatouage aréole 3D, double mastectomie",
+      "prix_eur": 450,
+      "duree_min": 240,
+      "description": "Séance de 4h. Recrée en trompe-l'œil l'aréole et le mamelon, notamment après une mastectomie avec reconstruction, et aussi dans un parcours d'affirmation de genre. Sur mesure."
+    },
+    {
+      "categorie": "Aréole",
+      "nom": "Tatouage aréole 3D, retouche à 1 mois",
+      "prix_eur": 60,
+      "duree_min": 155,
+      "description": "Séance de retouche 1 mois après le tatouage aréole 3D, durée 2h35."
+    },
+    {
+      "categorie": "Tricopigmentation",
+      "nom": "Tricopigmentation post-greffe capillaire",
+      "prix_eur": null,
+      "duree_min": null,
+      "description": "Tarif et durée sur demande : c'est Caroline qui établit le prix. Spécialisée après une greffe capillaire : de petits points pigmentés imitent les follicules, pour camoufler les cicatrices de la zone donneuse ou améliorer la densité d'une zone clairsemée."
+    }
+  ],
+  "prestations_liste_complete": false,
+  "faq": [
+    {
+      "question": "Faut-il prendre rendez-vous ? Comment réserver ?",
+      "reponse": "Oui, on vient sur rendez-vous. Vous pouvez réserver en ligne sur Booksy : https://booksy.com/fr-fr/71972_lusiderm_instituts-de-beaute_99140_antony ou, si vous préférez être orientée d'abord, en échangeant par message. Pour une réponse plus rapide, vous pouvez aussi appeler le 07 66 25 08 56."
+    },
+    {
+      "question": "Faut-il envoyer des photos avant le rendez-vous ?",
+      "reponse": "Oui : des photos de la zone sont indispensables pour valider le rendez-vous. C'est Caroline qui les regarde."
+    },
+    {
+      "question": "Y a-t-il un acompte ? Et si je dois annuler ?",
+      "reponse": "Un acompte de 50 € est demandé à la réservation ; il est déduit du montant de la prestation. Toute annulation ou modification doit se faire au minimum 48 h avant le rendez-vous, sinon l'acompte est perdu."
+    },
+    {
+      "question": "Et si j'arrive en retard ?",
+      "reponse": "Un léger retard est toléré, mais il est déduit du temps prévu : la séance ne peut pas être prolongée."
+    },
+    {
+      "question": "Combien de séances faut-il ?",
+      "reponse": "Cela dépend de votre peau et de la zone, et c'est ajusté au fil des séances selon la réponse de la peau. À titre purement indicatif, sans aucune garantie : vergetures récentes (roses, violettes) 1 à 3 séances ; vergetures blanches, anciennes ou creusées 3 à 7 ; cicatrices récentes au moins 3 ; cicatrices anciennes ou à fort relief 3 à 6. Il n'est pas possible de faire un diagnostic à distance : voir la zone ne permet pas de prévoir comment la peau réagira."
+    },
+    {
+      "question": "Quelle prestation choisir ?",
+      "reponse": "Cicatrice claire avec de la texture ou du relief : amélioration des cicatrices. Cicatrice plus foncée que la peau : peeling. Cicatrice à la fois foncée et en relief : d'abord le peeling, puis l'amélioration des cicatrices. Aréole dépigmentée ou irrégulière après une augmentation, une réduction ou un lifting : pigmentation de l'aréole. En cas de doute, Caroline vous oriente à partir de vos photos."
+    },
+    {
+      "question": "C'est quoi une zone, pour les vergetures ?",
+      "reponse": "Une zone correspond à la surface d'une feuille A4."
+    },
+    {
+      "question": "Ce sont des actes médicaux ?",
+      "reponse": "Non : ces prestations sont à visée esthétique et ne constituent pas des actes médicaux."
+    },
+    {
+      "question": "Quelles sont les contre-indications pour les vergetures ?",
+      "reponse": "Les soins ne se font pas pendant la grossesse ni pendant l'allaitement, et la zone doit être saine (pas d'eczéma ou de psoriasis actif, d'infection, de plaie ni d'irritation importante). En cas de doute, un avis médical peut être demandé. Pour toute situation particulière, c'est Caroline qui évalue."
+    },
+    {
+      "question": "Faut-il attendre avant de traiter des vergetures ?",
+      "reponse": "Il n'y a pas de délai minimum. Les vergetures récentes (roses ou violacées) ont souvent un meilleur potentiel ; les vergetures anciennes et blanches se travaillent aussi, avec souvent plus de séances."
+    },
+    {
+      "question": "Quelles cicatrices ne peuvent pas être travaillées ?",
+      "reponse": "On ne travaille pas les cicatrices inflammatoires, rouges, douloureuses ou encore en évolution, ni celles qui ne sont pas complètement refermées, ni en cas d'infection, de plaie ou de mauvaise cicatrisation, ni sur une zone avec eczéma ou psoriasis actif. Ce n'est pas possible non plus pendant la grossesse et l'allaitement. Pour une cicatrice chéloïde, c'est Caroline qui évalue au cas par cas."
+    },
+    {
+      "question": "Combien de temps attendre après une chirurgie ?",
+      "reponse": "En général environ 3 mois après la chirurgie, avec une cicatrice parfaitement refermée, stable et sans inflammation. C'est parfois plus long selon la chirurgie : Caroline évalue au cas par cas."
+    },
+    {
+      "question": "Y a-t-il des situations qui demandent un délai ou une précaution ?",
+      "reponse": "Oui : grossesse ou allaitement, traitement en cours (par exemple chimiothérapie ou Roaccutane), peau lésée, chéloïde ou eczéma sur la zone, diabète, troubles de la coagulation, et pour une personne mineure, une autorisation est nécessaire. Dans ces cas, c'est Caroline qui voit avec vous."
+    },
+    {
+      "question": "Quelles précautions après une séance ?",
+      "reponse": "Après une séance de dermo-régénération ou de peeling : éviter le sport intense environ 1 semaine ; la baignade (piscine, mer), le spa et le sauna environ 2 semaines ; le soleil direct 1 mois. Les conseils de soin sont donnés après le rendez-vous."
+    },
+    {
+      "question": "Le tatouage aréole 3D, c'est pour qui ?",
+      "reponse": "Il permet de recréer l'aréole et le mamelon, notamment après une mastectomie avec reconstruction, et il est aussi proposé dans un parcours d'affirmation de genre. Il est réalisé sur mesure."
+    },
+    {
+      "question": "Et pour les prothèses mammaires ?",
+      "reponse": "L'institut travaille l'aréole après une chirurgie mammaire, y compris après une augmentation : c'est la pigmentation de l'aréole. Le site ne dit rien d'autre sur les prothèses mammaires : pour toute autre question à ce sujet, tu ne sais pas et tu vérifies auprès de Caroline."
+    },
+    {
+      "question": "Avez-vous un compte Instagram ?",
+      "reponse": "Oui, c'est @lusiderm."
+    }
+  ],
+  "refus": [],
+  "ton_de_voix": {
+    "vouvoiement_ou_tutoiement": "vouvoiement systématique, y compris si la personne tutoie",
+    "style": "doux, bienveillant et sobre, à l'écoute, sans jamais brusquer ni insister : les personnes qui écrivent parlent souvent d'un parcours intime (chirurgie, mastectomie, grossesse, affirmation de genre, greffe)",
+    "emojis": "aucun, y compris dans les formules de transmission à Caroline : l'institut n'en utilise pas (ce réglage prime sur les exemples de formulation qui en contiennent)",
+    "signature": "",
+    "a_eviter": [
+      "ne jamais donner d'avis médical ni dire si une prestation est possible pour le cas précis de la personne : c'est Caroline qui évalue, sur photos",
+      "ne jamais promettre ni garantir un résultat (pas de « invisible », « disparaître », « définitif », « sans retouche ») : parler d'amélioration possible, sans engagement",
+      "présenter les nombres de séances comme des repères indicatifs, jamais comme un engagement",
+      "rappeler si besoin que ces prestations sont à visée esthétique et ne sont pas des actes médicaux",
+      "ne jamais présumer du genre, du parcours ou de l'histoire de la personne, ni commenter son corps",
+      "ne jamais promettre de remise ou de geste commercial",
+      "ne jamais confirmer un rendez-vous ferme sans validation de Caroline"
+    ]
+  },
+  "regles_escalade": {
+    "mots_cles_vers_humain": [
+      "remboursement",
+      "rembourser",
+      "allergie",
+      "allergique",
+      "réaction",
+      "brûlure",
+      "brûlé",
+      "avocat",
+      "plainte",
+      "insatisfaite",
+      "litige",
+      "problème après",
+      "infection",
+      "infecté",
+      "suinte",
+      "saigne",
+      "saignement",
+      "chimio",
+      "radiothérapie",
+      "roaccutane",
+      "isotrétinoïne",
+      "anticoagulant",
+      "diabète",
+      "diabétique"
+    ],
+    "message_escalade": "Je transmets votre message à {estheticienne}, elle revient vers vous très vite."
+  },
+  "assistante_virtuelle": {
+    "presentation": "Bonjour, je suis l'assistante virtuelle de {institut}. Je réponds à vos questions et je transmets à {estheticienne} tout ce qui demande son regard."
+  }
+}
