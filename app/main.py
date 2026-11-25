@@ -28,7 +28,8 @@ On doit pouvoir lire ce fichier du début à la fin et comprendre tout le flux.
         le tag qui prévient l'esthéticienne
     10. on envoie la réponse via l'API ManyChat, sur la plateforme de la cliente.
         Au premier échange, l'assistante se présente d'abord : la loi impose que la
-        cliente sache qu'elle parle à une IA
+        cliente sache qu'elle parle à une IA. Instagram : 2 bulles (présentation,
+        puis réponse). WhatsApp : une seule bulle, car Meta facture chaque message
     11. on mémorise l'échange pour la suite de la conversation
     12. on le note dans le journal (base + salon Discord privé) que l'esthéticienne
         relira après coup ; ce journal ne peut jamais bloquer une réponse
@@ -202,7 +203,7 @@ async def repondre_quand_la_cliente_a_fini(message: MessageEntrant, numero: int)
         #     l'assistante se présente d'abord, avec un texte fixe qui ne dépend pas de
         #     l'IA (obligation légale).
         if repondre:
-            bulles = [texte] if historique else [message_presentation(CONNAISSANCES), texte]
+            bulles = composer_bulles(texte, premier_echange=not historique, plateforme=message.plateforme)
             await envoyer_reponse_manychat(id_abonne, bulles, message.plateforme)
             compter("reponses_envoyees")
 
@@ -222,6 +223,17 @@ async def repondre_quand_la_cliente_a_fini(message: MessageEntrant, numero: int)
             f"Échec du traitement d'un message (abonné {id_abonne}) : {erreur}",
         )
         compter("echecs")
+
+
+def composer_bulles(texte: str, premier_echange: bool, plateforme: str) -> list[str]:
+    """Les bulles à envoyer : au premier échange, la présentation fixe puis la réponse."""
+    if not premier_echange:
+        return [texte]
+    presentation = message_presentation(CONNAISSANCES)
+    # WhatsApp : Meta facture chaque message au-delà de 1 000/mois, donc une seule bulle.
+    if plateforme == "whatsapp":
+        return [f"{presentation}\n\n{texte}"]
+    return [presentation, texte]
 
 
 # Tâches de fond en cours. Python peut supprimer une tâche dont plus personne ne
