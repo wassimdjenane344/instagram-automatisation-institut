@@ -15,6 +15,7 @@ restent à la racine du dépôt.
 - `docs/PRESENTATION_CLIENTE.md` = la matière pour le rendez-vous commercial
 - `site/index.html` = le support visuel montré à la cliente, publié en ligne
   sur `presentation.<DOMAIN>` (tout ce qui est dans `site/` est public)
+- `docs/SETUP_CLIENTE.md` = la liste à suivre dans l'ordre pour monter le bot chez une cliente, avec les pièges déjà rencontrés
 - `docs/MODULE_2.md` = la piste avatar vidéo (en observation, pas engagée)
 - `docs/PLAN_WHATSAPP.md` = le plan pour étendre le bot à WhatsApp (code prêt le 2026-11-25, non déployé, jamais testé sur un vrai WhatsApp)
 
@@ -1489,6 +1490,27 @@ plusieurs clientes**, où l'économie se multiplie sans que le travail change.
   WhatsApp : penser à mettre le compte Instagram dans la vraie fiche.
 - 🚨 Verrou volontairement laissé à **0.05 (3 min)** sur le serveur pour les tests du
   2026-11-25, décision de Wassim — **À REMETTRE À 24 avant mise en service.**
+
+### 2026-11-25 (soir) — bascule sur le nouveau compte ManyChat
+
+- **Wassim monte tout sur un nouveau compte ManyChat** pour retester la mise en place
+  de zéro (compte « wez_edits0 », Pro). Le Default Reply Instagram n'apparaît qu'**une
+  fois le canal connecté** ; il était d'abord sur « once per 24 hours » (à passer en
+  « every time »). Le nouveau flow envoie bien l'External Request ; un premier essai a
+  donné `401` (mauvais en-tête secret), puis `200` une fois corrigé.
+- **`TOKEN_MANYCHAT` du serveur remplacé** par celui du nouveau compte : écrit par un
+  script sans afficher la valeur, validé contre l'API ManyChat avant écriture
+  (`success`, compte wez_edits0), conteneur recréé (`up -d`), re-vérifié dans le
+  conteneur. L'ancien token était refusé par ManyChat (régénéré).
+- 🚨 **Le secret du webhook a été collé en clair dans la conversation** (valeur du
+  `.env`). **À remplacer** (même méthode que le 2026-09-21), avec le même
+  redémarrage que le déploiement du code WhatsApp.
+- ⏳ **Le code WhatsApp n'est toujours pas sur le serveur** (commit `9887690` non
+  poussé, pas de `build`).
+- `docs/SETUP_CLIENTE.md` créé : la liste de mise en place chez une cliente, avec les
+  pièges rencontrés.
+- 💡 Les logs Docker du bot restent vides tant que le tampon Python n'est pas vidé :
+  ajouter `PYTHONUNBUFFERED=1` (Dockerfile ou docker-compose) au prochain build.
 
 ### Prochaine séance — à faire
 
