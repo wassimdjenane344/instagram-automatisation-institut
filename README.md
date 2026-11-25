@@ -276,6 +276,14 @@ la conversation à partir des réactions de la cliente. Le prompt lui interdit d
 déduire quoi que ce soit d'affirmatif : s'il faut savoir ce qui a été convenu
 (confirmer un rendez-vous, suite d'une réclamation), il escalade à nouveau.
 
+## Journal des échanges (relecture)
+
+Chaque échange est noté dans la base (`journal_echanges.py`) et posté sur un salon
+Discord privé (`WEBHOOK_DISCORD_JOURNAL`), pour que l'esthéticienne relise les
+réponses après coup. `scripts/exporter_conversations.py` en fait un document HTML
+(voir `docs/DEPLOIEMENT.md`). Purge en base après `DUREE_CONSERVATION_JOURS` ; pas
+de purge côté Discord.
+
 ## Garde-fou anti-abus
 
 `limite_debit.py` plafonne à 20 messages traités par cliente et par heure. Au-delà,

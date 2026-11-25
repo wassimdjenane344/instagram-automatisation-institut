@@ -180,6 +180,7 @@ Le fichier doit contenir **toutes** ces lignes :
 | `DUREE_CONSERVATION_JOURS` | `30` | Effacement des vieilles conversations |
 | `CHEMIN_BASE_DONNEES` | `donnees/bot.sqlite3` | **Ne pas changer** : c'est le volume Docker |
 | `WEBHOOK_DISCORD` | vide pour l'instant | Alertes et résumé du soir |
+| `WEBHOOK_DISCORD_JOURNAL` | vide pour l'instant | Salon **privé** séparé : chaque échange, pour relecture par l'esthéticienne |
 
 ⚠️ **`FICHIER_CONNAISSANCES` : tant que la vraie fiche de la cliente n'est pas
 remplie**, mets `base_connaissances_test.json` (institut fictif, mais complet). Si
@@ -355,6 +356,30 @@ Depuis le compte Instagram abonné, joue ces cinq cas et vérifie le comportemen
 | « Je voudrais un rdv jeudi soir » | Il demande quel soin, **sans** prévenir l'esthéticienne. Puis tu réponds le soin → là il transmet |
 | « J'ai eu une réaction allergique » | Message de transmission immédiat, notification ManyChat, **et plus aucune réponse automatique pendant 24 h** |
 | Un autre message juste après | Silence complet. C'est le verrou, c'est normal |
+
+---
+
+## Relecture des conversations par l'esthéticienne
+
+Le bot garde chaque échange (message de la cliente, réponse, transmis ou non) dans
+sa base, et le poste en direct sur le salon Discord privé `WEBHOOK_DISCORD_JOURNAL`.
+Tous les 2-3 jours, on peut en tirer un document lisible. Sur le serveur, depuis
+le dossier du projet :
+
+```bash
+docker compose exec -T bot python -m scripts.exporter_conversations --jours 3 > relecture.html
+```
+
+Puis, depuis ton PC, pour le récupérer (adapte l'utilisateur, l'adresse et le dossier) :
+
+```bash
+scp utilisateur@adresse-du-serveur:chemin/du/projet/relecture.html .
+```
+
+Ouvre le fichier dans un navigateur ; **Ctrl+P** puis « Enregistrer au format PDF »
+pour l'envoyer à l'esthéticienne. Les échanges sont effacés de la base après
+`DUREE_CONSERVATION_JOURS` (30 par défaut) ; **les messages déjà postés sur Discord
+ne le sont pas**, il faut les supprimer à la main.
 
 ---
 

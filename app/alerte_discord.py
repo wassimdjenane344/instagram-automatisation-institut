@@ -18,14 +18,24 @@ def envoyer_alerte_discord(texte: str) -> None:
     envoyer_sur_discord(f"ALERTE — {texte}")
 
 
-def envoyer_sur_discord(texte: str) -> None:
-    """Poste un message sur le salon Discord configuré (rien si aucun salon)."""
-    url = os.environ.get("WEBHOOK_DISCORD", "")
+def envoyer_sur_discord(texte: str, variable_webhook: str = "WEBHOOK_DISCORD") -> None:
+    """Poste un message sur un salon Discord (rien si aucun salon n'est configuré).
+
+    Par défaut le salon des alertes ; le journal des échanges utilise le sien
+    (variable_webhook="WEBHOOK_DISCORD_JOURNAL"), pour ne pas noyer les alertes.
+    """
+    url = os.environ.get(variable_webhook, "")
     if not url:
         return
     try:
         # Discord refuse les messages de plus de 2000 caractères.
-        reponse = httpx.post(url, json={"content": f"[Bot Instagram] {texte}"[:2000]}, timeout=10)
+        # allowed_mentions vide : le journal reprend le texte libre des clientes, et un
+        # « @everyone » écrit par l'une d'elles ne doit pas notifier tout le salon.
+        reponse = httpx.post(
+            url,
+            json={"content": f"[Bot Instagram] {texte}"[:2000], "allowed_mentions": {"parse": []}},
+            timeout=10,
+        )
     except httpx.HTTPError as erreur:
         print(f"[discord] Impossible de joindre Discord : {erreur}")
         return
@@ -36,5 +46,5 @@ def envoyer_sur_discord(texte: str) -> None:
     if reponse.status_code >= 400:
         print(
             f"[discord] Discord a refusé le message ({reponse.status_code}) : "
-            f"vérifier WEBHOOK_DISCORD dans le .env."
+            f"vérifier {variable_webhook} dans le .env."
         )

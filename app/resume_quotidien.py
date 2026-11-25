@@ -18,6 +18,7 @@ from zoneinfo import ZoneInfo
 
 from app.alerte_discord import envoyer_sur_discord
 from app.base_donnees import ouvrir_base
+from app.journal_echanges import purger_journal_ancien
 from app.memoire import purger_conversations_anciennes
 from app.verrou_escalade import purger_verrous_expires
 
@@ -74,6 +75,8 @@ async def boucle_resume_quotidien() -> None:
                 _marquer_resume_envoye(jour)
                 purger_conversations_anciennes(duree_conservation_jours)
                 purger_verrous_expires()
+                # En dernier : si le journal échoue, il ne prive pas les verrous de leur ménage.
+                purger_journal_ancien(duree_conservation_jours)
         except Exception as erreur:
             # Le résumé ne doit jamais arrêter le serveur : on note et on réessaiera.
             print(f"[résumé] Erreur : {erreur}")

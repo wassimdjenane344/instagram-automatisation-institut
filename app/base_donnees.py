@@ -6,7 +6,8 @@ verrous d'escalade — le bot pouvait alors reprendre la parole en pleine
 réclamation. On garde donc sur disque, dans un seul fichier :
 - l'historique des conversations (memoire.py) ;
 - les verrous d'escalade (verrou_escalade.py) ;
-- les compteurs du résumé quotidien (resume_quotidien.py).
+- les compteurs du résumé quotidien (resume_quotidien.py) ;
+- le journal des échanges, pour la relecture par l'esthéticienne (journal_echanges.py).
 
 SQLite n'a besoin d'aucun serveur : c'est un simple fichier. Sous Docker, il doit
 se trouver dans le volume `donnees` (voir docker-compose.yml), sinon il disparaît à
@@ -24,6 +25,9 @@ _TABLES = (
     "CREATE TABLE IF NOT EXISTS compteurs ("
     " jour TEXT NOT NULL, nom TEXT NOT NULL, valeur INTEGER NOT NULL, PRIMARY KEY (jour, nom))",
     "CREATE TABLE IF NOT EXISTS resumes_envoyes (jour TEXT PRIMARY KEY)",
+    "CREATE TABLE IF NOT EXISTS journal_echanges ("
+    " id INTEGER PRIMARY KEY AUTOINCREMENT, horodatage REAL NOT NULL, id_abonne TEXT NOT NULL,"
+    " prenom TEXT NOT NULL, message_cliente TEXT NOT NULL, reponse_bot TEXT, transmis INTEGER NOT NULL)",
 )
 
 

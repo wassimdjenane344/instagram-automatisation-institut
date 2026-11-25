@@ -23,6 +23,8 @@ On doit pouvoir lire ce fichier du début à la fin et comprendre tout le flux.
     10. on envoie la réponse via l'API ManyChat. Au premier échange, l'assistante
         se présente d'abord : la loi impose que la cliente sache qu'elle parle à une IA
     11. on mémorise l'échange pour la suite de la conversation
+    12. on le note dans le journal (base + salon Discord privé) que l'esthéticienne
+        relira après coup ; ce journal ne peut jamais bloquer une réponse
 
   Si quelque chose échoue en route : alerte Discord. La cliente n'a peut-être rien
   reçu, et ManyChat ne le signalera nulle part.
@@ -45,6 +47,7 @@ from app.connaissances import charger_connaissances, message_presentation
 from app.envoi_manychat import envoyer_reponse_manychat, signaler_escalade_manychat
 from app.escalade import doit_escalader, message_escalade
 from app.generation_ia import generer_reponse_ia
+from app.journal_echanges import journaliser_echange
 from app.limite_debit import depasse_la_limite
 from app.memoire import ajouter_echange, ajouter_message_sans_reponse, recuperer_historique
 from app.reception import MessageEntrant, recevoir_message_manychat
@@ -139,6 +142,10 @@ async def webhook_manychat(
     #    mais retient le message pour comprendre la suite une fois le verrou levé.
     if conversation_verrouillee(message.id_abonne):
         ajouter_message_sans_reponse(message.id_abonne, message.texte)
+        # En tâche de fond : ManyChat n'attend que 10 s, le journal ne doit pas le retarder.
+        _lancer_en_arriere_plan(
+            asyncio.to_thread(journaliser_echange, message.id_abonne, message.prenom, message.texte, None)
+        )
         return REPONSE_VIDE
 
     # 5. On dépose le message et on programme la réponse pour quand elle aura fini d'écrire.
@@ -160,6 +167,7 @@ async def repondre_quand_la_cliente_a_fini(message: MessageEntrant, numero: int)
         # Une escalade a pu verrouiller la conversation pendant l'attente.
         if conversation_verrouillee(id_abonne):
             ajouter_message_sans_reponse(id_abonne, texte_complet)
+            await asyncio.to_thread(journaliser_echange, id_abonne, message.prenom, texte_complet, None)
             return
 
         historique = recuperer_historique(id_abonne)
@@ -192,6 +200,12 @@ async def repondre_quand_la_cliente_a_fini(message: MessageEntrant, numero: int)
 
             # 11. On mémorise l'échange, une fois qu'il a vraiment été envoyé.
             ajouter_echange(id_abonne, texte_complet, "\n".join(bulles))
+
+            # 12. On le note aussi dans le journal que l'esthéticienne relira. Après
+            #     l'envoi, et sans jamais lever d'erreur : il ne peut rien bloquer.
+            await asyncio.to_thread(
+                journaliser_echange, id_abonne, message.prenom, texte_complet, "\n".join(bulles), escalade
+            )
 
     except Exception as erreur:
         # La cliente n'a peut-être rien reçu, et ManyChat ne le signalera nulle part.
