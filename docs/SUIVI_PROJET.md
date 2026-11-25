@@ -16,6 +16,7 @@ restent à la racine du dépôt.
 - `site/index.html` = le support visuel montré à la cliente, publié en ligne
   sur `presentation.<DOMAIN>` (tout ce qui est dans `site/` est public)
 - `docs/MODULE_2.md` = la piste avatar vidéo (en observation, pas engagée)
+- `docs/PLAN_WHATSAPP.md` = le plan pour étendre le bot à WhatsApp (recherche faite, rien construit)
 
 ---
 
@@ -32,7 +33,7 @@ le 2026-09-19, capture du `.env` à l'appui) :
 
 | Où | État réel au 2026-09-19 | À faire |
 |---|---|---|
-| `.env` du serveur | `DUREE_VERROU_HEURES` **passé à 0.05 le soir du 19/09**, volontairement, pour pouvoir enchaîner les escalades pendant la démo | 🚨 **remettre à 24** avant toute mise en service sur le compte de la cliente |
+| `.env` du serveur | ✅ `DUREE_VERROU_HEURES` **remis à 24** (déclaré par Wassim le 2026-11-20, non revérifié sur le serveur ; il était à 0.05 depuis le 19/09 pour la démo) | Rien. Pour confirmer : `docker compose exec bot printenv DUREE_VERROU_HEURES` (le conteneur ne relit le `.env` qu'après `up -d`) |
 | ManyChat → Inbox Behavior | 30 minutes | **24 h** avant la mise en service |
 | ManyChat → Settings | `Asia/Tokyo` | **Europe/Paris** avant la mise en service |
 
@@ -166,6 +167,7 @@ déploiement, lui, est fait (2026-09-18).
 | 2026-09-21 | **Le support de présentation est publié en ligne** (`site/`, servi par nginx sur `presentation.<DOMAIN>`) plutôt qu'envoyé en pièce jointe, PowerPoint ou PDF | La cliente l'ouvrira sur son téléphone : un lien marche partout, une pièce jointe `.html` est bloquée par Gmail et ne retrouve pas la vidéo de démo (lien relatif). Le PowerPoint a été écarté après examen : il aplatit les 7 conversations interactives en captures figées et perd la vidéo, c'est-à-dire exactement ce qui rend la page convaincante. Contrepartie : un enregistrement DNS à créer une fois |
 | 2026-09-21 | **Le support est servi par un service Docker distinct du bot**, sur son propre sous-domaine | C'est un actif commercial de Wassim, partagé entre tous les prospects, alors que chaque bot est une instance par cliente (décision du 19/09). Le loger dans le bot l'aurait dupliqué à chaque nouvelle cliente et lié sa mise à jour au redéploiement du bot. Dossier monté et non copié dans l'image : `git pull` suffit à mettre la page à jour, sans `build` ni redémarrage |
 | 2026-09-21 | **Shadow mode non construit pour la première cliente**, malgré la promesse écrite sur la page en ligne. Le texte n'est pas corrigé non plus | Choix de Wassim, assumé. La promesse n'a jamais été faite à l'oral et la cliente n'a pas relevé le passage. Construire la fonctionnalité maintenant retarderait la mise en service pour un besoin qu'elle n'a pas exprimé ; corriger la phrase affaiblirait un argument qui rassure. Contrepartie acceptée : si elle lit la dernière slide et demande à valider avant envoi, il faudra le construire — d'où la conception gardée prête. Pour les clientes suivantes, ça devient un argument de vente à part entière plutôt qu'une dette |
+| 2026-11-20 | **WhatsApp : on passe par ManyChat**, pas par un fournisseur d'API séparé (BSP), sauf blocage constaté en phase 1 du plan | Elle paie déjà ManyChat Pro pour Instagram : un seul outil, une seule boîte de réception, le code change peu. Le BSP (~49 €/mois, non vérifié) ajouterait un abonnement et un second chemin à maintenir. Réserve : le surcoût WhatsApp de ManyChat n'est pas confirmé — à vérifier avant de chiffrer l'offre. Voir `docs/PLAN_WHATSAPP.md` |
 | antérieur | Prise de rendez-vous réelle hors V1 | Le bot envoie un mot d'attente et escalade ; pas de connexion agenda |
 | antérieur | Escalade silencieuse par mots-clés | Sur les sujets sensibles, l'IA n'est jamais appelée |
 
@@ -340,6 +342,27 @@ Toutes vérifiées le 2026-09-11 sur la documentation officielle.
   une expérience automatisée doit l'indiquer **au début de la conversation**.
   Exemples admis : « Je suis le bot de [page] », « Vous échangez avec un service
   automatisé ». Meta le recommande même quand la loi ne l'exige pas.
+
+**WhatsApp** (vérifié le 2026-11-20 sur les pages Meta ; le volet ManyChat repose sur
+des extraits, ses pages d'aide renvoient 403)
+
+- **1 000 messages de service gratuits par mois et par numéro**, facturés dès le
+  1 001ᵉ, non reportables. Effectif depuis le 2026-10-01 (confirmé aussi par l'équipe
+  ManyChat).
+- **Un numéro déjà enregistré sur WhatsApp ou WhatsApp Business ne peut pas être
+  enregistré sur l'API sans supprimer son compte** (historique perdu).
+- **ManyChat, extraits seulement** : coexistence en bêta, historique non transféré.
+  `sendContent` dans la fenêtre de 24 h **non confirmé** (des forums parlent de
+  `success` sans livraison) : à tester en premier. Surcoût WhatsApp sur le Pro :
+  non confirmé.
+- **Article officiel ManyChat (mis à jour le 2026-10-29, lu en entier le
+  2026-11-20)** : plan payant requis ; **vérification d'entreprise non obligatoire**
+  pour connecter, mais **250 conversations/mois** sans elle contre 2 000+ ; admin
+  d'un Business Manager requis, et **celui de la cliente, pas celui de l'agence** ;
+  aucun autre moyen de paiement ne doit être attaché au compte WhatsApp ; la
+  **coexistence** avec l'appli WhatsApp Business est proposée officiellement. Ne dit
+  rien de l'historique, de `sendContent`, du tag, de la pause ni du surcoût.
+- Plan et détail des inconnues : `docs/PLAN_WHATSAPP.md`.
 
 **Claude API** (tarifs par million de tokens, entrée/sortie)
 
@@ -1315,7 +1338,99 @@ que l'estimation d'origine ne prenait pas en compte. Reste que 2 $/mois pour une
 cliente ne justifie pas la complexité : **décision inchangée, à rouvrir à
 plusieurs clientes**, où l'économie se multiplie sans que le travail change.
 
+### 2026-11-20 — agents Claude Code
+
+- **4 agents créés dans `.claude/agents/`**, adaptés de ceux d'un autre projet :
+  `chercheur` (haiku, lecture seule, vérifie les contraintes avant de chercher),
+  `executant` (sonnet, travail courant), `batisseur` (opus, prompt/escalade/verrou/
+  shadow mode), `verificateur` (sonnet, contrôle avant déploiement). Chacun relit
+  `CLAUDE.md` et ce suivi, et ceux qui modifient le projet le mettent à jour.
+- Aucun changement de code applicatif.
+- **`site/index.html` : bloc « Et votre WhatsApp Business ? En préparation »**
+  ajouté (section `#whatsapp`, avant la conclusion). Volontairement prudent : rien
+  de promis sur le prix, l'historique ni la date, puisque rien n'est vérifié. ⏳ **Pas
+  commité ni déployé** : `site/` est public, donc à relire avant `git push` puis
+  `git pull` sur le serveur.
+- **`site/index.html` : partie vidéo IA retirée** (section `#video`, lien du menu,
+  bloc « Option vidéo avec avatar » des coûts) — cohérent avec l'abandon du
+  Module 2. Ajout d'un encadré **« Deux semaines d'essai gratuit »** ManyChat
+  (section Mise en place) et mention dans la case ManyChat des coûts. ⚠️ La durée
+  de deux semaines est donnée par Wassim, **non vérifiée par moi** : à contrôler
+  dans le compte ManyChat avant d'envoyer la page. `site/demo-avatar.mp4` et
+  `.mov` **supprimés le 2026-11-25** (`git rm`, pas encore commité) ; ils restent
+  dans l'historique git, et en ligne tant que le `git pull` n'est pas fait sur le
+  serveur. Un 2ᵉ passage a servi à réparer une
+  suppression de lignes trop large dans la section WhatsApp (corrigé, structure
+  HTML vérifiée : balises équilibrées).
+- **`site/index.html` personnalisée pour la cliente : institut « Lusiderm »,
+  esthéticienne « Caroline »**, **uniquement dans les conversations d'exemple**
+  (remplace « L'Écrin Beauté » et « Julie »). Le titre, le menu, l'accroche et la
+  conclusion restent génériques, à la demande de Wassim. ⚠️
+  Les prix, horaires et prestations des exemples restent ceux de la fiche de
+  démonstration (annoncé sur la page). `base_connaissances_test.json` dit toujours
+  « L'Écrin Beauté » / « Julie » : **un essai en direct sur son compte se
+  présenterait sous l'ancien nom** tant que la vraie fiche n'est pas remplie.
+- **`site/index.html` : section Coûts mise à jour** : ManyChat **39 $/mois** (au
+  lieu de « ≈ 29 à 39 $ », donné par Wassim), IA **1,4 centime/message** (mesuré le
+  2026-09-21 : 1,40), total **≈ 45 €/mois** (39 $ + 5,39 € + 4 $ d'IA pour 300
+  messages, converti à un taux supposé d'environ 1 € = 1,10 $, **non vérifié**).
+  La promesse « < 2 centimes » du reste de la page reste vraie.
+- **`site/index.html` : consigne « répondre depuis ManyChat » étendue à WhatsApp**
+  (bloc WhatsApp + note de la section Mise en place). ⚠️ **Non vérifié** : si une
+  réponse envoyée depuis l'appli WhatsApp Business (coexistence) met le bot en
+  pause comme sur ManyChat. Le verrou de 24 h du serveur protège dans les deux cas ;
+  consigne conservée par prudence, comme sur Instagram.
+- `DUREE_VERROU_HEURES` confirmé à **24** par Wassim (voir « État actuel »). Restent
+  de la config de test : Inbox Behavior ManyChat (30 min → 24 h) et fuseau ManyChat
+  (`Asia/Tokyo` → `Europe/Paris`).
+- **WhatsApp : la cliente a un compte Business et veut le même bot.** Recherche
+  faite par l'agent `chercheur`, plan écrit dans `docs/PLAN_WHATSAPP.md`. Rien
+  n'est construit. Points à retenir : pas de bot sur l'appli seule ; migration
+  directe = historique perdu ; coexistence possible via partenaire ; messages de
+  service facturés au-delà de 1 000/mois depuis le 2026-10-01 (0 € à notre
+  volume) ; fenêtre de 24 h ; pas de transcription des vocaux. **Inconnu** :
+  surcoût WhatsApp de ManyChat, `sendContent` sur WhatsApp, politique Meta sur
+  les bots IA (texte officiel non lu) — à vérifier sur un numéro de test avant
+  tout code.
+
+### 2026-11-25 — journal des échanges
+
+- **Écrit** : `app/journal_echanges.py` (table `journal_echanges` dans
+  `base_donnees.py`, appels dans `main.py` étape 12 et dans les deux branches
+  « conversation verrouillée », purge dans `resume_quotidien.py`, paramètre
+  `variable_webhook` dans `alerte_discord.py`) et `scripts/exporter_conversations.py`
+  (document HTML de relecture, regroupé par cliente, case « ça me convient »).
+  Variable `WEBHOOK_DISCORD_JOURNAL` ajoutée à `.env.example`, `docs/DEPLOIEMENT.md`
+  (tableau + section « Relecture des conversations ») et `README.md`.
+- **Testé en local** (base temporaire, SECRET_WEBHOOK factice) : écriture (avec
+  réponse, transmis, sans réponse), jamais d'exception avec un webhook injoignable ou
+  qui répond 404, purge (garde le récent, supprime les 40 jours), export HTML (accents,
+  `<script>` échappé, regroupement, « Transmis à vous », base vide), import de
+  `app.main` sans plantage.
+- **Décision (2026-11-25) : la cliente relit les réponses dans l'Inbox ManyChat,
+  sans répondre. Le journal n'est PAS déployé.** Raison : zéro code à déployer, et
+  aucune copie des messages de clientes ailleurs (Discord n'est pas purgé à 30 jours,
+  ce qui contredisait la phrase de la page « gardées 30 jours puis effacées »). Elle
+  voit les mêmes conversations dans ManyChat. Contrepartie : elle doit se retenir de
+  répondre (un message écrit depuis ManyChat met la conversation en pause), et ses
+  retours passent par Wassim, sans case à cocher. Le code du journal reste dans le
+  dépôt, **optionnel** pour que Wassim relise lui-même la qualité ; sans
+  `WEBHOOK_DISCORD_JOURNAL` rien ne part sur Discord, mais **la table de la base se
+  remplit quand même** (purgée à 30 jours avec le reste).
+- ✅ **`site/index.html` mis à jour** : la phrase de conclusion devient « Les premiers
+  jours, vous relisez les réponses dans ManyChat et vous me dites ce qui ne vous
+  ressemble pas. Vous décidez quand tout vous convient. » et l'étape « Période de
+  validation » précise « regardez sans répondre ». Lève l'écart avec la promesse du
+  shadow mode (« avant qu'elles partent »). ⏳ Pas commité ni déployé.
+- Si le journal est un jour déployé : créer un salon Discord **privé**, ajouter
+  `WEBHOOK_DISCORD_JOURNAL` au `.env` du serveur, `docker compose build` puis `up -d` ;
+  purge à 30 jours côté base **mais pas côté Discord**.
+
 ### Prochaine séance — à faire
+
+0. **Déployer la présentation** (`git commit`, `git push`, puis `git pull` sur le
+   serveur) et la relire dans un navigateur avant de l'envoyer à Caroline.
+   Les modifications du bot (journal) peuvent rester non déployées.
 
 **📌 La présentation du 2026-09-20 a eu lieu mais n'a pas été débriefée ici.**
 Ce qui s'y est dit et décidé reste à consigner — c'est la seule partie du suivi
