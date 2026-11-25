@@ -105,7 +105,7 @@ Sur le compte ManyChat Pro existant, avec un **numéro de test, jamais le sien**
 extraits :
 - **Plans payants seulement** (pas le gratuit). Pas de montant de surcoût cité.
 - **La vérification d'entreprise n'est PAS obligatoire pour connecter**, mais
-  sans elle l'envoi est limité à **250 conversations par mois** au lieu de
+  sans elle l'envoi est limité à **250 conversations par mois** (⚠️ chiffre de l'article ManyChat, **contredit** par Meta : voir « Contraintes WhatsApp » du suivi, 2026-11-25) au lieu de
   2 000+. Recommandée. Aucun SIRET exigé pour la simple connexion.
 - Il faut un **Meta Business Manager** où l'on est **admin**. Si on est agence,
   **utiliser le compte de la cliente, pas celui de l'agence**, sinon WhatsApp peut

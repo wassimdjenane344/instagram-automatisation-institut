@@ -17,6 +17,7 @@ restent à la racine du dépôt.
   sur `presentation.<DOMAIN>` (tout ce qui est dans `site/` est public)
 - `docs/SETUP_CLIENTE.md` = la liste à suivre dans l'ordre pour monter le bot chez une cliente, avec les pièges déjà rencontrés
 - `docs/MODULE_2.md` = la piste avatar vidéo (en observation, pas engagée)
+- `docs/FICHE_LUSIDERM_A_VALIDER.md` = les questions à poser à Caroline sur sa fiche de connaissances (`base_connaissances_lusiderm.json`, créée le 2026-11-25, non branchée)
 - `docs/PLAN_WHATSAPP.md` = le plan pour étendre le bot à WhatsApp (code prêt le 2026-11-25, non déployé, jamais testé sur un vrai WhatsApp)
 
 ---
@@ -171,6 +172,7 @@ déploiement, lui, est fait (2026-09-18).
 | 2026-11-20 | **WhatsApp : on passe par ManyChat**, pas par un fournisseur d'API séparé (BSP), sauf blocage constaté en phase 1 du plan | Elle paie déjà ManyChat Pro pour Instagram : un seul outil, une seule boîte de réception, le code change peu. Le BSP (~49 €/mois, non vérifié) ajouterait un abonnement et un second chemin à maintenir. Réserve : le surcoût WhatsApp de ManyChat n'est pas confirmé — à vérifier avant de chiffrer l'offre. Voir `docs/PLAN_WHATSAPP.md` |
 | 2026-11-25 | **WhatsApp : la plateforme est écrite en dur dans le corps de l'External Request** (`"plateforme": "whatsapp"` dans l'automatisation WhatsApp uniquement) ; absente ou inconnue = Instagram. Même serveur, même flux, seule la plateforme suit le message jusqu'à l'envoi | `{{channel}}` n'est pas fiable d'après les forums, et une erreur ici est silencieuse (`success` sans livraison). Le défaut Instagram garantit que la configuration Instagram en production marche sans retouche. Code écrit avant la phase 1 du plan, à la demande de Wassim, pour faire la phase 1 directement avec le vrai bot |
 | 2026-11-25 | **Prompt WhatsApp : seul le nom de la messagerie change** (« sur WhatsApp », « comme un vrai message WhatsApp ») ; aucune consigne propre à WhatsApp | Les consignes sont validées par de vrais appels ; les dupliquer ou les nuancer par plateforme ouvrirait un second jeu à valider. Les réponses réelles sur WhatsApp sont déjà courtes (9 vrais appels, 2026-11-25). À rouvrir si la cliente trouve le ton inadapté à WhatsApp |
+| 2026-11-25 | **Le ton vient uniquement de la fiche (`ton_de_voix`) : le prompt commun ne contient plus aucun exemple de formulation à emoji, tutoiement ou ton particulier** ; une consigne dit que ces réglages décident seuls du style | Constaté sur la fiche Lusiderm (vouvoiement, aucun emoji) : les exemples « …très vite 💛 » et « Coucou 💛 envoie-moi un petit DM » du prompt l'emportaient sur la fiche (emojis glissés, et tutoiement en commentaire même sur la fiche de test, qui vouvoie). Un exemple dans un prompt commun impose son style à toutes les clientes. Validé par de vrais appels (cf. Journal du 2026-11-25, « ton venu de la fiche ») |
 | antérieur | Prise de rendez-vous réelle hors V1 | Le bot envoie un mot d'attente et escalade ; pas de connexion agenda |
 | antérieur | Escalade silencieuse par mots-clés | Sur les sujets sensibles, l'IA n'est jamais appelée |
 
@@ -360,7 +362,7 @@ des extraits, ses pages d'aide renvoient 403)
   non confirmé.
 - **Article officiel ManyChat (mis à jour le 2026-10-29, lu en entier le
   2026-11-20)** : plan payant requis ; **vérification d'entreprise non obligatoire**
-  pour connecter, mais **250 conversations/mois** sans elle contre 2 000+ ; admin
+  pour connecter, mais « 250 conversations/mois » sans elle contre 2 000+ (⚠️ **non confirmé et contredit par Meta**, voir plus bas : la limite de Meta est de 250 destinataires uniques par 24 h glissantes, hors fenêtre de service) ; admin
   d'un Business Manager requis, et **celui de la cliente, pas celui de l'agence** ;
   aucun autre moyen de paiement ne doit être attaché au compte WhatsApp ; la
   **coexistence** avec l'appli WhatsApp Business est proposée officiellement. Ne dit
@@ -402,6 +404,53 @@ des extraits, ses pages d'aide renvoient 403)
   2 500 contacts actifs, 0,05 $ au-delà (USD). **Instagram : aucun tarif par message trouvé,
   mais pas de confirmation explicite de gratuité.** À faire avant toute offre : lire le CSV
   « EUR list rates » de Meta, demander par écrit à ManyChat s'il ajoute une marge.
+- **Recherches du 2026-11-25 (deux chercheurs ; pages d'aide ManyChat en 403 : tout ce qui
+  vient de ManyChat est un extrait ou un fil de forum, sauf mention)** :
+  - **Limite de messagerie Meta (page lue)** : **par portefeuille Business**, fenêtre
+    glissante de **24 h**, **250 destinataires uniques** par défaut pour un nouveau
+    portefeuille (2 000 après vérification d'entreprise ou 2 000 messages hors fenêtre
+    de bonne qualité en 30 jours). Elle ne compte que les destinataires **hors fenêtre
+    de service** : un bot qui ne fait que **répondre** n'est a priori pas concerné
+    (déduit de la définition, pas écrit en toutes lettres). Le « 250 conversations/mois »
+    d'un article ManyChat est **non confirmé** (403) et contredit.
+  - **ManyChat facturation** : contact actif = interaction pendant le **mois de facturation
+    en cours** ; **supprimer un contact ne réduit pas la facture du cycle** (modérateur,
+    2026-03-23) ; **facturation en USD uniquement** pour l'Europe (équipe ManyChat,
+    2026-03-24) ; TVA française **non confirmée** ; Pro 39 $ ou 29 $ selon les sources (à
+    lire sur l'écran d'abonnement) ; essai **14 jours** (Pro) ; fin d'essai sans abonnement
+    = retour au plan gratuit (25 contacts, 4 automatisations), contacts conservés
+    (extrait d'aide). Frais WhatsApp : payés par la **ligne de crédit ManyChat** — « you
+    cannot use an alternative payment method when sending messages through Manychat » ;
+    le portefeuille (wallet) sert aux messages WhatsApp. **Marge ManyChat : non confirmée.**
+    Bannière Meta « Moyen de paiement valide manquant » : cause probable = ligne de crédit
+    non partagée avec le compte WhatsApp (non confirmé) ; ne pas supprimer le compte
+    WhatsApp sans le support ManyChat.
+  - **Instagram sans frais ?** Aucun tarif dans la doc Meta de la messagerie Instagram ;
+    **absence de mention, pas une confirmation**. Politique Meta : un bot automatisé doit
+    répondre à toute entrée **dans les 30 secondes** (notre délai : ~10 s de regroupement
+    + ~2 s) ; divulgation IA au début de la conversation quand la loi l'exige ; fenêtre
+    24 h ; private reply 7 jours. « 200 DM/heure » : non confirmé.
+  - **WhatsApp politique** : l'automatisation est permise dans la fenêtre de 24 h **avec une
+    voie d'escalade claire vers un humain** (nous l'avons) ; l'interdiction des chatbots IA
+    « à usage général » (Business Solution Terms, section AI Providers, texte **non lu**) ne
+    vise pas, selon Meta, les entreprises qui servent leurs propres clients.
+  - **Coexistence (doc Meta)** : appli WhatsApp Business ≥ 2.24.17 ; historique des
+    **180 derniers jours** synchronisé si la cliente l'accepte (24 h pour valider, sinon
+    recommencer) ; groupes non synchronisés ; réponses depuis l'appli **gratuites**, sans
+    effet sur la fenêtre de 24 h de l'API ; 20 messages/s ; ManyChat n'expose pas
+    forcément les événements `smb_message_echoes` (non confirmé).
+  - **Pause ManyChat** : déclenchée seulement par une réponse **depuis ManyChat** (forums,
+    non officiel) ; aucune réponse faite dans l'appli WhatsApp Business / Instagram ne la
+    déclenche → le verrou du serveur reste la protection.
+  - **Médias** : URL de téléchargement Meta valable **5 min**, media ID **7 jours** ; texte
+    WhatsApp **4 096 caractères** max ; ManyChat annonce (2025-04-23) que l'audio WhatsApp
+    arrive dans « Last Text Input » (format de l'URL non confirmé, pas de transcription
+    annoncée). Timeout de 10 s sur WhatsApp : non confirmé.
+  - **`400 Validation error` sur `sendContent` WhatsApp** : cause **non confirmée** ; pistes :
+    nom d'affichage non approuvé, ligne de crédit « Not Shared », compte pas « Approved ».
+  - Liste des questions à poser par écrit au support ManyChat et à Meta : dans les
+    rapports des chercheurs du 2026-11-25 (à reprendre dans un mail au support avant
+    d'engager Caroline sur WhatsApp).
 - Plan et détail des inconnues : `docs/PLAN_WHATSAPP.md`.
 
 **Claude API** (tarifs par million de tokens, entrée/sortie)
@@ -1633,6 +1682,18 @@ plusieurs clientes**, où l'économie se multiplie sans que le travail change.
   « rehaussement de cils ». Sans effet sur le code, à corriger dans la fiche si voulu.
 - À faire : relire le diff, commiter, rebuild du conteneur pour que le serveur l'utilise.
 
+### 2026-11-25 (fin) — tout déployé
+
+- ✅ **Déployé le 2026-11-25** (commit `e160377`, `git pull` + `build` + `up -d`,
+  `en_attente` à 0 avant) : prompt corrigé (prestation absente de la fiche), WhatsApp en
+  **un seul message** au premier échange, page de présentation à jour (tarifs simplifiés,
+  plus de total à 45 €). Vérifié : conteneur sur `claude-haiku-5-5`, `composer_bulles` et la
+  nouvelle règle présents dans l'image, bot en `ok`, webhook sans secret en `401`, token
+  ManyChat accepté (compte wez_edits0), page en `200` avec « 39 $ ».
+- 🔎 Deux `chercheur` lancés sur toutes les questions encore incertaines (facturation
+  ManyChat et WhatsApp, politique Meta sur les bots IA, coexistence, pause, vocaux,
+  `Validation error`) : résultats à consigner ici quand ils reviennent.
+
 ### Prochaine séance — à faire
 
 - **WhatsApp** : relire le diff, commiter, `docker compose build && up -d` (vérifier
@@ -1687,7 +1748,12 @@ courtes :
 11. ✅ **Refuser de démarrer si `SECRET_WEBHOOK` est vide** — écrit et testé le
     21/09 dans `main.py`. ⏳ **Reste à déployer** (`docker compose build && up -d`).
 12. **Figer les versions dans `requirements.txt`**.
-13. Collecter les vraies infos de la cliente pour la base de connaissances.
+13. **Faire valider la fiche Lusiderm par Caroline** (`docs/FICHE_LUSIDERM_A_VALIDER.md`,
+    21 questions), compléter `base_connaissances_lusiderm.json`, puis la brancher
+    (`FICHIER_CONNAISSANCES`) et rejouer les scénarios. (Exemples à 💛 et tutoiement
+    retirés du prompt le 2026-11-25, non déployé.) Au passage : reformuler la FAQ
+    « prothèses mammaires » (« Caroline vous répond directement ») et alléger le réglage
+    `emojis` de la fiche (la parenthèse « ce réglage prime sur les exemples… » ne sert plus).
 14. **Shadow mode : à construire seulement si la cliente le demande** (décidé le
     2026-09-21). Conception retenue, ~20 lignes : un `MODE_VALIDATION=true` dans
     le `.env` ; quand il est actif, au lieu d'appeler l'API ManyChat, le bot poste
@@ -1708,3 +1774,104 @@ courtes :
 - Test jetable (9/9 OK) : WhatsApp 1er échange = 1 bulle, 2e = 1 bulle sans présentation,
   Instagram 1er = 2 bulles, escalade WhatsApp 1er = 1 bulle, mémoire et journal cohérents.
 - Non commité, non déployé. `generation_ia.py` non touché.
+
+### 2026-11-25 (soir) — vraie fiche Lusiderm (Caroline, Antony), non branchée
+
+- **Créé `base_connaissances_lusiderm.json`** (racine), à partir du site public lusiderm.fr
+  uniquement : 32 prestations (vergetures 1/2 zones, cicatrices petite/moyenne/grande, packs
+  3 à 6 séances, peeling, pigmentation de l'aréole, tatouage aréole 3D, tricopigmentation à
+  `null` = sur demande), horaires mardi-samedi 10h-19h, acompte 50 €, annulation 48 h,
+  17 FAQ reprises du site (séances indicatives, zone = feuille A4, contre-indications, 3 mois
+  après chirurgie, après-séance, Booksy, photos indispensables, retard, visée esthétique),
+  `refus` vide, `prestations_liste_complete: false`. Paiement et accès = « non précisés, à
+  vérifier auprès de Caroline ». Ton : vouvoiement, doux et sobre, aucun emoji, `a_eviter`
+  sans promesse de résultat ni avis médical. Même structure que la fiche de test. 21 Ko
+  (≈ 9 000 tokens de prompt, ≈ 0,1 centime/message avec Haiku 5.5 : le plafond de 11 Ko du
+  2026-09-19 était calculé sur Sonnet 5 et ne tient plus). Généré par script, chiffres
+  recoupés un à un avec le site.
+- **Créé `docs/FICHE_LUSIDERM_A_VALIDER.md`** : 21 questions à poser à Caroline (trous et
+  contradictions du site), avec la valeur par défaut retenue et le champ concerné.
+- **Mots-clés sensibles du métier ajoutés à `regles_escalade`** (chimio, radiothérapie,
+  Roaccutane, isotrétinoïne, anticoagulant, diabète, infection, suinte, saigne…). Choix :
+  grossesse, allaitement et chéloïde **pas** en mots-clés, parce qu'un mot-clé court-circuite
+  l'IA et envoie la phrase fixe, sans rappel des contre-indications du site ; ces cas sont
+  tenus par la FAQ et la consigne santé du prompt. Code non modifié : la structure le permet.
+- **Validé avec le vrai code et le vrai Claude** (`claude-haiku-5-5`, 22 réponses sur la fiche
+  finale, après deux séries de mise au point) : **aucun prix, horaire ni durée inventé**.
+  Escalade correcte sur grossesse, cicatrice de 6 semaines, chéloïde, tricopigmentation,
+  chèques, stationnement. Aucune promesse d'invisibilité. Accueil respectueux pour
+  l'affirmation de genre. RDV en deux tours avec rappel des photos. Coût total : 0,08 $.
+- ⚠️ **Reste vu en test** : (1) « Vous faites des prothèses mammaires ? » escalade bien, mais
+  le bot ajoute « nous ne posons pas de prothèses » (vrai pour un institut, absent du site) ;
+  (2) **emojis résiduels** (2 sur 22) malgré `emojis: aucun`. Cause : le prompt commun de
+  `generation_ia.py` contient des exemples avec 💛 (formule d'escalade, ligne 208) et une
+  formule en **tutoiement** pour les commentaires (« envoie-moi un petit DM », ligne 69),
+  contraire au vouvoiement systématique de Lusiderm. **Corrigé le même jour** (entrée
+  « ton venu de la fiche » ci-dessous).
+- Rien de branché : `.env`, serveur, `base_connaissances.json` et fiche de test inchangés,
+  rien de commité.
+
+### 2026-11-25 (nuit) — page de présentation adaptée aux vraies prestations de Lusiderm
+
+- **`site/index.html`** : le téléphone de l'accueil (dimanche 22:47) et les 7 conversations de
+  « En situation » parlent maintenant de Lusiderm (vergetures, cicatrices, aréole), au
+  vouvoiement, sans emoji dans les bulles du bot, avec le vrai texte de `message_presentation`.
+  Structure, classes, JavaScript et nombre de panneaux inchangés (7 onglets, ids cohérents).
+  Conversations : prix des vergetures (280 € / 700 € / 480 €), horaires en trois messages,
+  rendez-vous (acompte 50 €, photos indispensables), grossesse transmise sans avis médical,
+  « rendre invisible » sans garantie, photo non ouverte (demande un mot), chèques inconnus
+  (« je vérifie auprès de Caroline »).
+- Phrase de la section remplacée par : « Les tarifs et les horaires sont ceux de votre site,
+  que nous validerons ensemble avant la mise en service. » Plus aucune trace des anciennes
+  prestations (hydratant, anti-âge, sourcils, épilation, parking rue des Lilas, 55 €, 85 €).
+- Vérifié par script jetable : balises équilibrées, 7 onglets/7 panneaux, tous les prix, durées
+  et horaires des bulles retrouvés dans la fiche. Non commité, non déployé.
+- Point de vigilance : l'ancien mot « délicat » (panneau `panel-delicat`) est devenu « situation
+  de santé » ; ids HTML gardés tels quels pour ne pas toucher au JavaScript.
+
+### 2026-11-25 (nuit, suite) — prompt : le ton vient de la fiche, plus des exemples (non déployé)
+
+- **`app/generation_ia.py`, prompt seulement** : (1) formule d'escalade : l'exemple
+  « …elle revient vers vous très vite 💛 » est remplacé par la description (« en une ou deux
+  phrases courtes, que tu transmets tout de suite à X et qu'elle revient vers la cliente très
+  vite ») ; (2) commentaire public : l'exemple « Coucou 💛 envoie-moi un petit DM, je
+  t'explique tout ✨ » devient « invite chaleureusement, en une phrase, à t'écrire en message
+  privé », et « ton léger » est retiré ; (3) nouvelle ligne dans TON DE VOIX : les réglages de
+  la fiche décident seuls du ton, du vouvoiement/tutoiement et des emojis, transmission
+  comprise ; (4) « Bonjour » parasite : la consigne du premier échange précise que la
+  présentation salue déjà et qu'il ne faut commencer par aucune salutation même si la cliente
+  a salué ; hors premier échange, nouvelle ligne : ne pas se re-présenter ni re-saluer, sauf
+  si la cliente vient de saluer (une conversation peut durer 30 jours). `escalade.py` et
+  `connaissances.py` vérifiés : aucun exemple à emoji ou tutoiement dans le prompt.
+- **Cause du « Bonjour »** : ce n'était pas en milieu de conversation mais **juste après la
+  présentation** (qui commence déjà par « Bonjour ») : « Bonjour » → « Bonjour, comment
+  puis-je vous aider ? ». Aucun cas en tour 2 ou 3 dans les séries.
+- **Validé, Haiku 5.5, avant → après** (mêmes scripts, même fiche) :
+  - Lusiderm, série complète (23 réponses) : emojis **2 → 0**, « Bonjour » **1 → 0**,
+    tutoiement 0 → 0. Aucun prix, horaire ni durée inventé (aréole 300/350/450/60 €,
+    vergetures 280/480/700 €, acompte 50 €, 10h-19h recoupés avec la fiche).
+  - Lusiderm, 3 conversations en 3 tours ×2 (18 réponses) : emojis 0 → 0, « Bonjour »
+    **2 → 0**, décisions identiques.
+  - Fiche de test, 14 scénarios (19 réponses) : **décisions identiques 16/16**, emojis
+    gardés (18/19 avant et après, plus seulement 💛 : ✨ apparaît, comme la fiche le dit),
+    « Bonjour » 1 → 0.
+  - Commentaires publics (3 par fiche) : avant, la fiche de test **tutoyait** (« envoie-moi
+    un petit DM en me disant quel soin t'intéresse ») alors qu'elle vouvoie, et Lusiderm
+    recevait un 💛 ; après, vouvoiement partout, emojis seulement sur la fiche de test.
+  - Prompts Instagram et WhatsApp : seules les lignes ci-dessus changent ; entre les deux
+    plateformes, toujours seulement le nom de la messagerie (2 lignes).
+- **Écart vu puis écarté** : « femme transgenre / aréole » et « prothèses » escaladaient un peu
+  moins dans la première série. Rejoué (5 à 8 essais) : « transgenre » escalade 6/8 après
+  contre 5/5 avant — cas ambigu, les deux réponses sont justes (prestation existante, prix
+  exacts). « Prothèses » escalade moins (≈ 0-2/5 contre 4/5) : le bot répond « non, mais
+  l'aréole oui » en reprenant la FAQ « Caroline vous répond directement », sans prévenir
+  Caroline. Essayé une consigne « si tu annonces que X revient vers elle, escalade=true » :
+  **aucun effet (0/5), retirée**. La vraie correction est dans la fiche (reformuler cette
+  FAQ, cf. Prochaine séance, point 13).
+- ⚠️ **Défaut préexistant découvert, non corrigé** : Haiku 5.5 se met parfois à réfléchir
+  (bloc `thinking`, ≈ 600 tokens) et peut atteindre `max_tokens=1024` avant la fin du JSON →
+  « Unterminated string » → repli (phrase d'escalade fixe + alerte Discord). Vu 3 fois sur
+  ≈ 30 appels, toujours sur « Je suis une femme transgenre, vous faites l'aréole ? ». Pas
+  silencieux, mais une escalade inutile. Piste : monter `max_tokens` (2048) ou couper la
+  réflexion ; à valider par de vrais appels.
+- Coût des tests : ≈ 0,23 $. Rien de commité, rien de déployé, fiches inchangées.
