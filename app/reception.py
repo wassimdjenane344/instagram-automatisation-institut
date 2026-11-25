@@ -11,14 +11,20 @@ from dataclasses import dataclass
 # le bot ne peut pas les lire, et la consigne du prompt lui dit quoi faire.
 MENTION_PIECE_JOINTE = "[photo, message vocal ou fichier envoyé]"
 
+# Messageries sur lesquelles le bot sait répondre, avec leur nom écrit pour la cliente.
+# La clé est aussi la valeur exigée par ManyChat pour envoyer (voir reponse.py).
+PLATEFORMES = {"instagram": "Instagram", "whatsapp": "WhatsApp"}
+PLATEFORME_PAR_DEFAUT = "instagram"
+
 
 @dataclass
 class MessageEntrant:
     """Un message reçu, réduit à l'essentiel."""
     texte: str          # ce que la cliente a écrit
-    prenom: str         # son prénom Instagram (pour personnaliser)
+    prenom: str         # son prénom (pour personnaliser)
     id_abonne: str      # identifiant ManyChat de l'abonnée
     canal: str          # "dm" (message privé) ou "commentaire" (sous un post/reel)
+    plateforme: str = PLATEFORME_PAR_DEFAUT  # "instagram" ou "whatsapp"
 
 
 def recevoir_message_manychat(corps: dict) -> MessageEntrant:
@@ -37,5 +43,13 @@ def recevoir_message_manychat(corps: dict) -> MessageEntrant:
     id_abonne = str(corps.get("id_abonne") or "").strip()
     # Par défaut on considère un DM ; ManyChat envoie "commentaire" pour les posts/reels.
     canal = (corps.get("canal") or "dm").strip().lower()
+    # La plateforme est écrite en dur dans l'automatisation WhatsApp de ManyChat
+    # (sa variable {{channel}} n'est pas fiable). Absente ou inconnue : Instagram,
+    # pour que la configuration Instagram existante continue de marcher sans retouche.
+    plateforme = str(corps.get("plateforme") or "").strip().lower()
+    if plateforme not in PLATEFORMES:
+        plateforme = PLATEFORME_PAR_DEFAUT
 
-    return MessageEntrant(texte=texte, prenom=prenom, id_abonne=id_abonne, canal=canal)
+    return MessageEntrant(
+        texte=texte, prenom=prenom, id_abonne=id_abonne, canal=canal, plateforme=plateforme
+    )

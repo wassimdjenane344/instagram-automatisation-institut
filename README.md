@@ -97,6 +97,10 @@ en dessous.
 }
 ```
 
+**WhatsApp** (code prêt, pas encore testé en réel) : même External Request dans
+l'automatisation WhatsApp, avec en plus `"plateforme": "whatsapp"` ; à ne pas mettre
+côté Instagram (absente = Instagram). Détails dans `docs/DEPLOIEMENT.md`.
+
 ManyChat envoie le message de la cliente et reçoit en retour une réponse **vide** :
 c'est normal. Le serveur répond plus tard, via l'API (voir « Envoi asynchrone »).
 

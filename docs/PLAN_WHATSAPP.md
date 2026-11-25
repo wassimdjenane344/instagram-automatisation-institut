@@ -35,7 +35,10 @@ c'est justement ce que la phase 1 doit trancher avant d'écrire du code.
    « extra charge » sans montant).
 2. **`sendContent` fonctionne-t-il sur WhatsApp** pour répondre dans la fenêtre ?
    (Des modérateurs disent qu'il faut `sendFlow` + template pour *initier*, rien
-   de clair pour *répondre*.)
+   de clair pour *répondre*.) **Piste du 2026-11-25 (forum + doc du Dynamic Block,
+   non vérifié en réel)** : oui, à condition de mettre `content.type = "whatsapp"` ;
+   sans lui, `success` sans livraison (c'est ce qu'ont vu les forums). Hors fenêtre :
+   erreur `3011`. Le code en tient compte.
 3. **Le délai de 10 s d'External Request** est-il le même sur WhatsApp ?
 4. **Tag (`addTagByName`) et pause** : mêmes comportements que sur Instagram ?
 5. **Ce que ManyChat transmet pour un vocal ou une image.**
@@ -148,16 +151,30 @@ un blocage. Ce que la phase 1 doit encore prouver pour confirmer :
 ### Phase 2 — Code (seulement après la décision)
 Le découpage actuel aide : le reste (Claude, escalade, regroupement, verrou,
 mémoire) se réutilise tel quel, car tout est indexé par `id_abonne`.
-- **Chemin ManyChat** : `app/reception.py` (reconnaître le canal WhatsApp dans le
-  webhook), `app/generation_ia.py` (`_consigne_canal` : consigne propre à
-  WhatsApp, ton un peu plus court), et probablement rien d'autre.
+- **Chemin ManyChat — ✅ code écrit et testé hors ligne le 2026-11-25, NON déployé,
+  jamais essayé sur un vrai WhatsApp** :
+  - [x] `app/reception.py` : champ `plateforme` lu dans le corps (`"whatsapp"` écrit
+    en dur dans l'automatisation WhatsApp ; absent ou inconnu = Instagram).
+  - [x] `app/reponse.py` + `app/envoi_manychat.py` : `content.type` = la plateforme
+    (`"whatsapp"` obligatoire, sinon `success` sans livraison).
+  - [x] `app/main.py` : accusé de réception vide et envoi final à la bonne plateforme.
+  - [x] `app/generation_ia.py` : seul le nom de la messagerie change dans le prompt
+    (« sur WhatsApp », « comme un vrai message WhatsApp ») ; prompt Instagram
+    identique au caractère près. Pas de consigne « ton plus court » : les
+    consignes validées n'ont pas été touchées, et les réponses réelles sont déjà
+    courtes.
+  - [x] Erreur `3011` (fenêtre de 24 h fermée) expliquée dans l'alerte Discord.
+  - [ ] Essai réel sur un numéro de test (phase 1) : livraison de `sendContent`,
+    `{{last_input_text}}` / `{{first_name}}` / `{{user_id}}` sur WhatsApp, tag, pause.
 - **Chemin BSP** : un `app/envoi_whatsapp.py` à côté de `envoi_manychat.py`, un
   endpoint de réception du webhook Meta, et un autre moyen de notifier
   l'esthéticienne (le tag ManyChat disparaît).
 - **Même instance Docker que son Instagram** (une instance par cliente) : même
   base de connaissances, même `.env`. Une même personne qui écrit sur les deux
   canaux sera deux contacts distincts — acceptable.
-- Rien n'est écrit tant que la phase 1 n'est pas faite.
+- ~~Rien n'est écrit tant que la phase 1 n'est pas faite.~~ Code ManyChat écrit le
+  2026-11-25 avant la phase 1, à la demande de Wassim : il ne change rien pour
+  Instagram et sert à faire la phase 1 directement avec le vrai bot.
 
 ### Phase 3 — Mise en service
 - **Transparence IA** : le message de présentation fixe existe déjà ; vérifier

@@ -16,7 +16,7 @@ restent à la racine du dépôt.
 - `site/index.html` = le support visuel montré à la cliente, publié en ligne
   sur `presentation.<DOMAIN>` (tout ce qui est dans `site/` est public)
 - `docs/MODULE_2.md` = la piste avatar vidéo (en observation, pas engagée)
-- `docs/PLAN_WHATSAPP.md` = le plan pour étendre le bot à WhatsApp (recherche faite, rien construit)
+- `docs/PLAN_WHATSAPP.md` = le plan pour étendre le bot à WhatsApp (code prêt le 2026-11-25, non déployé, jamais testé sur un vrai WhatsApp)
 
 ---
 
@@ -33,7 +33,7 @@ le 2026-09-19, capture du `.env` à l'appui) :
 
 | Où | État réel au 2026-09-19 | À faire |
 |---|---|---|
-| `.env` du serveur | ✅ `DUREE_VERROU_HEURES` **remis à 24** (déclaré par Wassim le 2026-11-20, non revérifié sur le serveur ; il était à 0.05 depuis le 19/09 pour la démo) | Rien. Pour confirmer : `docker compose exec bot printenv DUREE_VERROU_HEURES` (le conteneur ne relit le `.env` qu'après `up -d`) |
+| `.env` du serveur | 🚨 `DUREE_VERROU_HEURES` **vaut toujours 0.05** : constaté le 2026-11-25 dans le conteneur recréé (`printenv`). Wassim croyait l'avoir remis à 24 le 2026-11-20 : c'était sans doute le `.env` du PC, pas celui du serveur. **Laissé volontairement à 0.05 (3 min) pour les tests WhatsApp du 2026-11-25 — décision de Wassim** | 🚨 **À REMETTRE À 24 dans le `.env` du serveur** puis `docker compose up -d`, avant toute mise en service |
 | ManyChat → Inbox Behavior | 30 minutes | **24 h** avant la mise en service |
 | ManyChat → Settings | `Asia/Tokyo` | **Europe/Paris** avant la mise en service |
 
@@ -168,6 +168,8 @@ déploiement, lui, est fait (2026-09-18).
 | 2026-09-21 | **Le support est servi par un service Docker distinct du bot**, sur son propre sous-domaine | C'est un actif commercial de Wassim, partagé entre tous les prospects, alors que chaque bot est une instance par cliente (décision du 19/09). Le loger dans le bot l'aurait dupliqué à chaque nouvelle cliente et lié sa mise à jour au redéploiement du bot. Dossier monté et non copié dans l'image : `git pull` suffit à mettre la page à jour, sans `build` ni redémarrage |
 | 2026-09-21 | **Shadow mode non construit pour la première cliente**, malgré la promesse écrite sur la page en ligne. Le texte n'est pas corrigé non plus | Choix de Wassim, assumé. La promesse n'a jamais été faite à l'oral et la cliente n'a pas relevé le passage. Construire la fonctionnalité maintenant retarderait la mise en service pour un besoin qu'elle n'a pas exprimé ; corriger la phrase affaiblirait un argument qui rassure. Contrepartie acceptée : si elle lit la dernière slide et demande à valider avant envoi, il faudra le construire — d'où la conception gardée prête. Pour les clientes suivantes, ça devient un argument de vente à part entière plutôt qu'une dette |
 | 2026-11-20 | **WhatsApp : on passe par ManyChat**, pas par un fournisseur d'API séparé (BSP), sauf blocage constaté en phase 1 du plan | Elle paie déjà ManyChat Pro pour Instagram : un seul outil, une seule boîte de réception, le code change peu. Le BSP (~49 €/mois, non vérifié) ajouterait un abonnement et un second chemin à maintenir. Réserve : le surcoût WhatsApp de ManyChat n'est pas confirmé — à vérifier avant de chiffrer l'offre. Voir `docs/PLAN_WHATSAPP.md` |
+| 2026-11-25 | **WhatsApp : la plateforme est écrite en dur dans le corps de l'External Request** (`"plateforme": "whatsapp"` dans l'automatisation WhatsApp uniquement) ; absente ou inconnue = Instagram. Même serveur, même flux, seule la plateforme suit le message jusqu'à l'envoi | `{{channel}}` n'est pas fiable d'après les forums, et une erreur ici est silencieuse (`success` sans livraison). Le défaut Instagram garantit que la configuration Instagram en production marche sans retouche. Code écrit avant la phase 1 du plan, à la demande de Wassim, pour faire la phase 1 directement avec le vrai bot |
+| 2026-11-25 | **Prompt WhatsApp : seul le nom de la messagerie change** (« sur WhatsApp », « comme un vrai message WhatsApp ») ; aucune consigne propre à WhatsApp | Les consignes sont validées par de vrais appels ; les dupliquer ou les nuancer par plateforme ouvrirait un second jeu à valider. Les réponses réelles sur WhatsApp sont déjà courtes (9 vrais appels, 2026-11-25). À rouvrir si la cliente trouve le ton inadapté à WhatsApp |
 | antérieur | Prise de rendez-vous réelle hors V1 | Le bot envoie un mot d'attente et escalade ; pas de connexion agenda |
 | antérieur | Escalade silencieuse par mots-clés | Sur les sujets sensibles, l'IA n'est jamais appelée |
 
@@ -362,6 +364,16 @@ des extraits, ses pages d'aide renvoient 403)
   aucun autre moyen de paiement ne doit être attaché au compte WhatsApp ; la
   **coexistence** avec l'appli WhatsApp Business est proposée officiellement. Ne dit
   rien de l'historique, de `sendContent`, du tag, de la pause ni du surcoût.
+- **Envoi ManyChat sur WhatsApp — ⚠️ source forum + doc du Dynamic Block (recherche
+  du 2026-11-25), NON vérifié en réel** :
+  - `sendContent` exige `data.content.type = "whatsapp"`. **Sans lui, ManyChat
+    répond `status: success` mais ne livre rien** (aucune erreur nulle part). Pour
+    Instagram, c'est `"instagram"`.
+  - Hors fenêtre de 24 h, `sendContent` renvoie une erreur (code `3011` observé).
+  - 10 messages max par appel ; quick replies, galeries et images non supportés sur
+    WhatsApp (sans objet : on n'envoie que du texte).
+  - `{{channel}}` n'est pas fiable pour savoir d'où vient le message : la plateforme
+    est écrite en dur dans le corps de l'External Request.
 - Plan et détail des inconnues : `docs/PLAN_WHATSAPP.md`.
 
 **Claude API** (tarifs par million de tokens, entrée/sortie)
@@ -1380,8 +1392,8 @@ plusieurs clientes**, où l'économie se multiplie sans que le travail change.
   réponse envoyée depuis l'appli WhatsApp Business (coexistence) met le bot en
   pause comme sur ManyChat. Le verrou de 24 h du serveur protège dans les deux cas ;
   consigne conservée par prudence, comme sur Instagram.
-- `DUREE_VERROU_HEURES` confirmé à **24** par Wassim (voir « État actuel »). Restent
-  de la config de test : Inbox Behavior ManyChat (30 min → 24 h) et fuseau ManyChat
+- ~~`DUREE_VERROU_HEURES` confirmé à 24 par Wassim~~ — **faux sur le serveur** (0.05
+  constaté le 2026-11-25, voir « État actuel »). Restent de la config de test : Inbox Behavior ManyChat (30 min → 24 h) et fuseau ManyChat
   (`Asia/Tokyo` → `Europe/Paris`).
 - **WhatsApp : la cliente a un compte Business et veut le même bot.** Recherche
   faite par l'agent `chercheur`, plan écrit dans `docs/PLAN_WHATSAPP.md`. Rien
@@ -1426,7 +1438,66 @@ plusieurs clientes**, où l'économie se multiplie sans que le travail change.
   `WEBHOOK_DISCORD_JOURNAL` au `.env` du serveur, `docker compose build` puis `up -d` ;
   purge à 30 jours côté base **mais pas côté Discord**.
 
+### 2026-11-25 (suite) — build du bot
+
+- ✅ **`docker compose build` puis `up -d` faits sur le serveur** (commit `7644edb`,
+  `en_attente` à 0 avant). Vérifié : bot en `ok`, webhook sans secret en `401`, le
+  code du journal est dans l'image, la table `journal_echanges` existe, aucun
+  `WEBHOOK_DISCORD_JOURNAL` défini (donc rien sur Discord). Embarque aussi le refus
+  de démarrer si `SECRET_WEBHOOK` est vide (écrit le 2026-09-21, enfin déployé).
+- 🚨 **`DUREE_VERROU_HEURES` = 0.05 sur le serveur**, pas 24 (voir « État actuel »).
+
+### 2026-11-25 (suite) — WhatsApp : code prêt, non déployé
+
+- **Écrit** (rien commité, rien déployé) :
+  - `app/reception.py` : constante `PLATEFORMES` (`instagram`/`whatsapp` et leur nom
+    écrit), champ `plateforme` de `MessageEntrant` lu dans `corps["plateforme"]`
+    (minuscules, espaces retirés ; absent ou inconnu → `instagram`). `canal`
+    (dm/commentaire) inchangé et distinct.
+  - `app/reponse.py` : `formater_reponse_pour_manychat(*textes, plateforme="instagram")`
+    met la plateforme dans `content.type`.
+  - `app/envoi_manychat.py` : `envoyer_reponse_manychat(id_abonne, bulles,
+    plateforme="instagram")` ; une erreur contenant `3011` ajoute au message de
+    l'alerte que la fenêtre de 24 h est sans doute fermée.
+  - `app/main.py` : la constante `REPONSE_VIDE` disparaît ; l'accusé de réception vide
+    est construit à la plateforme du message (y compris message sans `id_abonne`,
+    limite anti-abus, conversation verrouillée) ; l'étape 10 transmet la plateforme ;
+    l'alerte « sans id_abonne » cite la plateforme. Docstring à jour. Flux, verrou et
+    journal inchangés.
+  - `app/generation_ia.py` : `construire_prompt_systeme(..., plateforme="instagram")`,
+    deux mentions dépendantes de la plateforme ; `generer_reponse_ia` passe
+    `message.plateforme`.
+  - Docs : `docs/DEPLOIEMENT.md`, `docs/FORMATION_MANYCHAT.md` (corps WhatsApp avec
+    `"plateforme": "whatsapp"`), `README.md`, `docs/PLAN_WHATSAPP.md` (cases cochées).
+- **Testé hors ligne : 45/45** (script jetable, base temporaire, secret factice,
+  httpx simulé) : réception (absente, `whatsapp`, `"WhatsApp "`, `telegram`, vide,
+  `None`, `42`, `{{channel}}`), formatage Instagram **identique à HEAD**, corps exact
+  envoyé à `sendContent` pour les deux plateformes (`subscriber_id` entier), ancienne
+  signature, erreur 3011 expliquée, **prompt Instagram identique au caractère près à
+  HEAD** (4 combinaisons canal × premier échange ; seules 2 lignes changent pour
+  WhatsApp), webhook de bout en bout (TestClient) : accusé et envoi `whatsapp`,
+  sans plateforme = comportement d'avant, sans `id_abonne` = alerte, conversation
+  verrouillée = accusé `whatsapp` sans envoi, 3011 en tâche de fond = alerte lisible.
+- **Vrai Claude : 9 appels** (7 WhatsApp + 2 Instagram), Sonnet 5, base fictive :
+  tarif, horaires, photo seule, peau rouge après un soin (escalade sans question),
+  rendez-vous en deux tours (demande le soin puis le créneau, pas d'escalade tant que
+  le soin n'est pas choisi), aucun « Instagram » dans les réponses WhatsApp sauf
+  quand la cliente demande le compte Insta. Instagram : réponses équivalentes à
+  avant. **1,39 centime de $ par appel** (12,5 centimes au total).
+- ⚠️ Observé : « Vous avez un compte insta ? » → le bot **escalade** (le nom du compte
+  n'est pas dans la fiche), donc verrou de 24 h pour une question anodine. Pas lié à
+  WhatsApp : penser à mettre le compte Instagram dans la vraie fiche.
+- 🚨 Verrou volontairement laissé à **0.05 (3 min)** sur le serveur pour les tests du
+  2026-11-25, décision de Wassim — **À REMETTRE À 24 avant mise en service.**
+
 ### Prochaine séance — à faire
+
+- **WhatsApp** : relire le diff, commiter, `docker compose build && up -d` (vérifier
+  `en_attente` à 0 avant), puis dans l'automatisation WhatsApp de ManyChat mettre
+  l'External Request avec `"plateforme": "whatsapp"` et écrire depuis un second
+  téléphone. À vérifier en premier : la réponse **arrive vraiment** (pas seulement
+  `success`), ce que valent `{{last_input_text}}`, `{{first_name}}`, `{{user_id}}`
+  sur WhatsApp, le tag d'escalade, et qu'Instagram répond toujours.
 
 0. ✅ **Présentation déployée le 2026-11-25** (`git pull` sur le serveur, commit
    `7644edb`). Vérifié depuis l'extérieur : page en `200`, bloc WhatsApp et essai

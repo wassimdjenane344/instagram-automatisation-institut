@@ -42,17 +42,27 @@ async def _appeler_api_manychat(chemin: str, corps: dict) -> None:
     except ValueError:
         statut = None
     if retour.status_code != 200 or statut != "success":
-        raise RuntimeError(f"ManyChat {chemin} a échoué ({retour.status_code}) : {retour.text[:300]}")
+        explication = ""
+        # Erreur propre à WhatsApp : hors des 24 h, seul un message modèle validé par Meta passe.
+        if "3011" in retour.text:
+            explication = (
+                " -> Code 3011 : la fenêtre de 24 h est sans doute fermée (WhatsApp refuse "
+                "une réponse libre plus de 24 h après le dernier message de la cliente). "
+                "À reprendre à la main."
+            )
+        raise RuntimeError(
+            f"ManyChat {chemin} a échoué ({retour.status_code}) : {retour.text[:300]}{explication}"
+        )
 
 
-async def envoyer_reponse_manychat(id_abonne: str, bulles: list[str]) -> None:
-    """Envoie la réponse à la cliente sur Instagram, en une ou plusieurs bulles."""
+async def envoyer_reponse_manychat(id_abonne: str, bulles: list[str], plateforme: str = "instagram") -> None:
+    """Envoie la réponse à la cliente (Instagram ou WhatsApp), en une ou plusieurs bulles."""
     await _appeler_api_manychat(
         "sending/sendContent",
         {
             # ManyChat exige un nombre, alors qu'il nous transmet l'identifiant en texte.
             "subscriber_id": int(id_abonne),
-            "data": formater_reponse_pour_manychat(*bulles),
+            "data": formater_reponse_pour_manychat(*bulles, plateforme=plateforme),
         },
     )
 

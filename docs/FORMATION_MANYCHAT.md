@@ -186,6 +186,15 @@ déterminé toute notre architecture.
 }
 ```
 
+**Sur WhatsApp** (code prêt le 2026-11-25, jamais testé en réel) : même External
+Request dans l'automatisation WhatsApp, avec une clé en plus, **en dur** :
+`"plateforme": "whatsapp"`. Sur Instagram on **ne met pas** cette clé (absente =
+Instagram). La plateforme est écrite à la main parce que `{{channel}}` n'est pas
+fiable, et parce qu'elle est vitale : `sendContent` exige `content.type` =
+`"whatsapp"` pour WhatsApp, sinon ManyChat répond `success` **sans rien livrer**
+(source forum + doc du Dynamic Block, non vérifié en réel). Hors fenêtre de 24 h,
+`sendContent` renvoie une erreur (code `3011`) : l'alerte Discord l'explique.
+
 - **Response mapping : aucun.** Volontairement.
 - **Aucun step après l'External Request.**
 

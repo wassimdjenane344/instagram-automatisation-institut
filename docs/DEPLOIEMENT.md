@@ -292,6 +292,28 @@ suivante.
 }
 ```
 
+**WhatsApp (code prêt le 2026-11-25, jamais testé en réel)** : dans l'automatisation
+**WhatsApp** de ManyChat (Réglages → WhatsApp → Default Reply), la même External
+Request avec **une clé de plus**, écrite en dur :
+
+```json
+{
+  "message": "{{last_input_text}}",
+  "prenom": "{{first_name}}",
+  "id_abonne": "{{user_id}}",
+  "canal": "dm",
+  "plateforme": "whatsapp"
+}
+```
+
+- **Côté Instagram, ne rien ajouter** : sans clé `plateforme`, le serveur considère
+  que c'est Instagram (le corps actuel reste valable tel quel).
+- Pourquoi en dur : la variable `{{channel}}` de ManyChat n'est pas fiable. Et sans
+  `"whatsapp"`, l'envoi part au format Instagram : ManyChat répond « success » mais
+  **la cliente ne reçoit rien**, sans aucune erreur.
+- Une erreur `3011` dans une alerte Discord = la fenêtre de 24 h de WhatsApp est
+  fermée (dernier message de la cliente il y a plus de 24 h) : réponse à faire à la main.
+
 ⚠️ **Rien ne doit suivre l'External Request dans le flow.** C'est le changement le
 plus important de la refonte : le serveur répond **vide** et envoie le vrai
 message lui-même, une dizaine de secondes plus tard. Si un bloc du flow affiche

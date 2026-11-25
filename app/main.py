@@ -2,9 +2,14 @@
 
 On doit pouvoir lire ce fichier du début à la fin et comprendre tout le flux.
 
+  Le même flux sert Instagram et WhatsApp : seule la plateforme indiquée par
+  ManyChat change (Instagram si elle n'est pas précisée), et elle suit le message
+  jusqu'à l'envoi, car ManyChat exige de savoir sur quelle messagerie répondre.
+
   À chaque message d'une cliente, ManyChat appelle /webhook/manychat :
      1. on vérifie le secret partagé
-     2. on normalise le message reçu (photo ou vocal -> mention lisible par l'IA)
+     2. on normalise le message reçu (photo ou vocal -> mention lisible par l'IA ;
+        plateforme Instagram ou WhatsApp)
      3. garde-fou anti-abus : trop de messages d'une même cliente en une heure
         -> on ignore silencieusement
      4. conversation verrouillée après une escalade -> le bot se tait, mais garde
@@ -12,6 +17,7 @@ On doit pouvoir lire ce fichier du début à la fin et comprendre tout le flux.
      5. on dépose le message et on programme la réponse pour plus tard
      6. on répond tout de suite à ManyChat, sans contenu : il n'envoie rien.
         (ManyChat coupe au bout de 10 secondes : trop court pour attendre la suite)
+        Cet accusé de réception vide porte lui aussi la plateforme du message.
 
   Puis, quelques secondes plus tard (`repondre_quand_la_cliente_a_fini`) :
      7. on attend qu'elle ait fini d'écrire — en DM, on envoie souvent « Bonjour »
@@ -20,8 +26,9 @@ On doit pouvoir lire ce fichier du début à la fin et comprendre tout le flux.
         jamais appelée sur ces sujets) ; sinon Claude décide et rédige
      9. si escalade : on verrouille la conversation (le bot se tait 24 h) et on pose
         le tag qui prévient l'esthéticienne
-    10. on envoie la réponse via l'API ManyChat. Au premier échange, l'assistante
-        se présente d'abord : la loi impose que la cliente sache qu'elle parle à une IA
+    10. on envoie la réponse via l'API ManyChat, sur la plateforme de la cliente.
+        Au premier échange, l'assistante se présente d'abord : la loi impose que la
+        cliente sache qu'elle parle à une IA
     11. on mémorise l'échange pour la suite de la conversation
     12. on le note dans le journal (base + salon Discord privé) que l'esthéticienne
         relira après coup ; ce journal ne peut jamais bloquer une réponse
@@ -98,9 +105,6 @@ CONNAISSANCES = charger_connaissances(_fichier_kb) if _fichier_kb else charger_c
 # Temps laissé à la cliente pour finir d'écrire avant qu'on lui réponde.
 DELAI_REGROUPEMENT_SECONDES = float(os.environ.get("DELAI_REGROUPEMENT_SECONDES", "10"))
 
-# Accusé de réception renvoyé à ManyChat : aucun message.
-REPONSE_VIDE = formater_reponse_pour_manychat()
-
 
 @app.get("/")
 def sante():
@@ -126,17 +130,20 @@ async def webhook_manychat(
     # 2. On normalise le message reçu. Sans identifiant, impossible de répondre à la cliente.
     corps = await request.json()
     message = recevoir_message_manychat(corps)
+    # Accusé de réception renvoyé à ManyChat : aucun message, mais la bonne plateforme.
+    reponse_vide = formater_reponse_pour_manychat(plateforme=message.plateforme)
     if not message.id_abonne:
         await asyncio.to_thread(
             envoyer_alerte_discord,
-            "Message reçu sans id_abonne : vérifier le corps de l'External Request dans ManyChat.",
+            f"Message {message.plateforme} reçu sans id_abonne : vérifier le corps de "
+            "l'External Request dans ManyChat.",
         )
-        return REPONSE_VIDE
+        return reponse_vide
     compter("messages_recus")
 
     # 3. Garde-fou anti-abus : trop de messages d'une même cliente en une heure -> silence.
     if depasse_la_limite(message.id_abonne):
-        return REPONSE_VIDE
+        return reponse_vide
 
     # 4. Conversation passée à l'esthéticienne récemment : le bot ne s'en mêle pas,
     #    mais retient le message pour comprendre la suite une fois le verrou levé.
@@ -146,14 +153,14 @@ async def webhook_manychat(
         _lancer_en_arriere_plan(
             asyncio.to_thread(journaliser_echange, message.id_abonne, message.prenom, message.texte, None)
         )
-        return REPONSE_VIDE
+        return reponse_vide
 
     # 5. On dépose le message et on programme la réponse pour quand elle aura fini d'écrire.
     numero = deposer_message(message.id_abonne, message.texte)
     _lancer_en_arriere_plan(repondre_quand_la_cliente_a_fini(message, numero))
 
     # 6. Accusé de réception immédiat : ManyChat n'envoie rien, la réponse partira plus tard.
-    return REPONSE_VIDE
+    return reponse_vide
 
 
 async def repondre_quand_la_cliente_a_fini(message: MessageEntrant, numero: int) -> None:
@@ -191,11 +198,12 @@ async def repondre_quand_la_cliente_a_fini(message: MessageEntrant, numero: int)
             await signaler_escalade_manychat(id_abonne)
             compter("transmissions")
 
-        # 10. On envoie la réponse. Premier échange : l'assistante se présente d'abord,
-        #     avec un texte fixe qui ne dépend pas de l'IA (obligation légale).
+        # 10. On envoie la réponse, sur la messagerie de la cliente. Premier échange :
+        #     l'assistante se présente d'abord, avec un texte fixe qui ne dépend pas de
+        #     l'IA (obligation légale).
         if repondre:
             bulles = [texte] if historique else [message_presentation(CONNAISSANCES), texte]
-            await envoyer_reponse_manychat(id_abonne, bulles)
+            await envoyer_reponse_manychat(id_abonne, bulles, message.plateforme)
             compter("reponses_envoyees")
 
             # 11. On mémorise l'échange, une fois qu'il a vraiment été envoyé.

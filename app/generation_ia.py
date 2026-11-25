@@ -23,7 +23,7 @@ import anthropic
 from app.alerte_discord import envoyer_alerte_discord
 from app.connaissances import message_presentation
 from app.memoire import MENTION_HORS_FIL
-from app.reception import MENTION_PIECE_JOINTE, MessageEntrant
+from app.reception import MENTION_PIECE_JOINTE, PLATEFORMES, MessageEntrant
 from app.escalade import message_escalade
 
 # Client Claude créé une seule fois (paresseusement, au premier appel).
@@ -77,13 +77,18 @@ def _consigne_canal(canal: str) -> str:
     )
 
 
-def construire_prompt_systeme(connaissances: dict, canal: str = "dm", premier_echange: bool = False) -> str:
+def construire_prompt_systeme(
+    connaissances: dict, canal: str = "dm", premier_echange: bool = False, plateforme: str = "instagram"
+) -> str:
     """Assemble les consignes + le contexte métier envoyés à Claude.
 
     `premier_echange` : la conversation commence. Le serveur envoie alors la
     présentation de l'assistante juste avant la réponse de Claude, qui ne doit
     donc ni se présenter ni redire bonjour.
+    `plateforme` : la messagerie de la cliente ("instagram" ou "whatsapp"). Seul
+    son nom change dans le texte ; les consignes sont les mêmes partout.
     """
+    nom_plateforme = PLATEFORMES.get(plateforme, PLATEFORMES["instagram"])
     institut = connaissances.get("institut", {})
     nom_institut = institut.get("nom", "l'institut")
     prenom_esthe = institut.get("estheticienne", "l'esthéticienne")
@@ -96,7 +101,7 @@ def construire_prompt_systeme(connaissances: dict, canal: str = "dm", premier_ec
         if premier_echange else ""
     )
 
-    return f"""Tu es l'assistante virtuelle de {nom_institut}, sur Instagram. Tu réponds aux
+    return f"""Tu es l'assistante virtuelle de {nom_institut}, sur {nom_plateforme}. Tu réponds aux
 clientes au nom de l'institut. {prenom_esthe} est l'esthéticienne : c'est elle qui
 confirme les rendez-vous et s'occupe des cas particuliers et des sujets sensibles.
 - Parle à la première personne en tant qu'assistante (« je »), et de {prenom_esthe}
@@ -218,7 +223,7 @@ RÈGLES ABSOLUES :
 TON DE VOIX :
 - {ton.get("vouvoiement_ou_tutoiement", "vouvoiement")}, {ton.get("style", "chaleureux et professionnel")}.
 - Emojis : {ton.get("emojis", "avec modération")}.
-- Messages courts et naturels, comme un vrai message Instagram.
+- Messages courts et naturels, comme un vrai message {nom_plateforme}.
 - Réponds directement à ce qui est demandé, sans ajouter des informations non
   demandées "juste au cas où" (ex: si on te demande juste s'il y a un parking,
   réponds sur le parking — pas besoin de rajouter l'étage, le code d'accès, le
@@ -256,7 +261,9 @@ def generer_reponse_ia(
         reponse = client.messages.create(
             model=modele,
             max_tokens=1024,
-            system=construire_prompt_systeme(connaissances, message.canal, premier_echange=not historique),
+            system=construire_prompt_systeme(
+                connaissances, message.canal, premier_echange=not historique, plateforme=message.plateforme
+            ),
             messages=messages,
             output_config={"format": {"type": "json_schema", "schema": _SCHEMA_REPONSE}},
         )
