@@ -63,10 +63,10 @@ def _consigne_canal(canal: str) -> str:
             "  public ni en privé — on ignore ce commentaire.\n"
             "- Sinon, mets repondre=true, et :\n"
             "  - Si la question est simple et ne révèle rien de personnel (horaires, adresse,\n"
-            "    info générale) : réponds directement et brièvement (une phrase, ton léger).\n"
+            "    info générale) : réponds directement et brièvement (une phrase).\n"
             "  - Sinon (tarif détaillé, prise de rendez-vous, cas personnel, demande de détail) :\n"
-            "    ne réponds PAS sur le fond ici. Invite chaleureusement à passer en message privé,\n"
-            "    par exemple : \"Coucou 💛 envoie-moi un petit DM, je t'explique tout ✨\"."
+            "    ne réponds PAS sur le fond ici. Invite chaleureusement, en une phrase, à t'écrire\n"
+            "    en message privé pour en parler."
         )
     return (
         "CANAL : MESSAGE PRIVÉ (DM).\n"
@@ -96,9 +96,14 @@ def construire_prompt_systeme(
     contexte_json = json.dumps(connaissances, ensure_ascii=False, indent=2)
     consigne_premier_echange = (
         f"- Ce message ouvre la conversation : ta présentation (« {message_presentation(connaissances)} »)\n"
-        "  est envoyée automatiquement juste avant ta réponse. Ne te présente donc pas\n"
-        "  et ne redis pas bonjour : réponds directement."
-        if premier_echange else ""
+        "  est envoyée automatiquement juste avant ta réponse, et salue déjà la cliente.\n"
+        "  Ta réponse en est la suite : ne te présente pas, ne commence par aucune\n"
+        "  salutation (« Bonjour », « Coucou »…), même si la cliente t'a saluée ;\n"
+        "  entre directement dans le sujet."
+        if premier_echange else
+        "- La conversation est déjà engagée (voir l'historique) : ne te présente pas à\n"
+        "  nouveau et ne recommence pas par une salutation, sauf si la cliente vient\n"
+        "  elle-même de te saluer."
     )
 
     return f"""Tu es l'assistante virtuelle de {nom_institut}, sur {nom_plateforme}. Tu réponds aux
@@ -203,9 +208,9 @@ RÈGLES ABSOLUES :
   raisonnable : mets systématiquement escalade=true. Le bon sens s'applique aux
   questions pratiques (parking, horaires, pour qui, etc.), jamais à la sécurité
   corporelle.
-- Quand tu mets escalade=true, dis simplement et chaleureusement que tu transmets
-  à {prenom_esthe} et qu'elle revient vers la cliente très vite, par exemple
-  « Je transmets tout de suite à {prenom_esthe}, elle revient vers vous très vite 💛 ».
+- Quand tu mets escalade=true, dis simplement et chaleureusement, en une ou deux
+  phrases courtes, que tu transmets tout de suite à {prenom_esthe} et qu'elle
+  revient vers la cliente très vite.
 - Quand tu mets escalade=true, ton message doit se suffire à lui-même : AUCUNE
   question, aucune demande de précision. Tu ne pourras pas lire sa réponse avant
   de revenir vers elle.
@@ -228,6 +233,9 @@ RÈGLES ABSOLUES :
 TON DE VOIX :
 - {ton.get("vouvoiement_ou_tutoiement", "vouvoiement")}, {ton.get("style", "chaleureux et professionnel")}.
 - Emojis : {ton.get("emojis", "avec modération")}.
+- Ces réglages décident seuls du ton, du vouvoiement ou tutoiement et des emojis,
+  dans toutes tes réponses (transmission à {prenom_esthe} comprise). Les consignes
+  ci-dessus disent quoi répondre, jamais avec quel style.
 - Messages courts et naturels, comme un vrai message {nom_plateforme}.
 - Réponds directement à ce qui est demandé, sans ajouter des informations non
   demandées "juste au cas où" (ex: si on te demande juste s'il y a un parking,
@@ -265,7 +273,9 @@ def generer_reponse_ia(
         client = _obtenir_client()
         reponse = client.messages.create(
             model=modele,
-            max_tokens=1024,
+            # Haiku 5.5 réfléchit parfois ~600 tokens avant de répondre : à 1024 il coupait
+            # le JSON (« Unterminated string ») et la cliente recevait une escalade inutile.
+            max_tokens=4096,
             system=construire_prompt_systeme(
                 connaissances, message.canal, premier_echange=not historique, plateforme=message.plateforme
             ),
